@@ -194,6 +194,16 @@ export async function worldBoard(base, by, me, name) {
   return response.json();
 }
 
+// Admin: set a player's number on a world board ({ token, name, stat, value }; value null clears it). Returns their row.
+export async function adminBoard(base, body) {
+  const response = await fetch(relayBase(base) + '/admin/board', { method: 'POST', body: JSON.stringify(body), cache: 'no-store' });   // (text/plain: no preflight)
+  if (response.status === 403) throw new Error('admin token refused (set it with: admin TOKEN)');
+  if (response.status === 404 && !(response.headers.get('content-type') || '').includes('json')) throw new Error('this relay has no admin route (deploy it with ADMIN_TOKEN set)');
+  const json = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(json.error || 'the relay said ' + response.status);
+  return json;
+}
+
 // Online accounts: { op: 'login', name, pin, code } claims a new name or logs in ({ token, code, name, created });
 // { op: 'save', name, token, code } keeps your progress online. Throws an Error with the relay's message.
 export async function cloudAccount(base, body, keepalive = false) {

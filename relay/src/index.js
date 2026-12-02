@@ -15,6 +15,9 @@
 //   POST /account {op:'pull', name, token} -> your latest progress { code, at, secs } (another PC may have saved since)
 //   POST /account {op:'rename', name, token, newName} -> a new name, if nobody has it (409 if taken)
 //   POST /world?by=STAT  {id,name,rating,kills,skins,points,games} (text/plain JSON) -> record a player, then as GET
+//   POST /admin/board {token, name, stat, value} (text/plain JSON) -> set a player's number on a world board; it
+//                 stays when they sync again (value null: back to their own). token: the ADMIN_TOKEN secret
+//                 (wrangler secret put ADMIN_TOKEN); without that secret set, the route does not exist.
 //   WS   /room/CODE?role=host   -> host of game CODE (refused if the room already has a host)
 //   WS   /room/CODE?role=player -> player in game CODE (refused if there is no host, or full)
 //
@@ -49,6 +52,12 @@ const rankedShard = code => code.charCodeAt(0) % RANK_SHARDS;
 const rankedHeaders = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'text/plain; charset=utf-8' };
+// Compares two secrets without leaking how much of them matched (both hashed first: equal length).
+async function sameSecret(a, b) {
+  const [x, y] = await Promise.all([a, b].map(async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))));
+  let diff = 0; for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
 
 export default {
   async fetch(req, env) {
@@ -78,6 +87,13 @@ export default {
       const response = await env.ROOMS.get(env.ROOMS.idFromName('accounts')).fetch('https://relay.internal/world' + url.search, { method: req.method, body: req.method === 'POST' ? await req.text() : undefined });
       return new Response(response.body, { status: response.status, headers: { ...rankedHeaders, 'Content-Type': 'application/json; charset=utf-8' } });
     }
+    if (url.pathname === '/admin/board' && req.method === 'POST' && env.ADMIN_TOKEN) {
+      const text = await req.text();
+      let b; try { b = JSON.parse(text); } catch { b = null; }
+      if (!b || typeof b.token !== 'string' || !(await sameSecret(b.token, env.ADMIN_TOKEN))) return new Response(null, { status: 403, headers: rankedHeaders });
+      const response = await env.ROOMS.get(env.ROOMS.idFromName('accounts')).fetch('https://relay.internal/admin-board', { method: 'POST', body: text });
+      return new Response(response.body, { status: response.status, headers: { ...rankedHeaders, 'Content-Type': 'application/json; charset=utf-8' } });
+    }
     if (url.pathname === '/' || url.pathname === '/health') return new Response('Recoil Range relay: OK', { headers: cors });
     const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,8})$/);
     if (!m || !CODE.test(m[1].toUpperCase())) return new Response('Not found', { status: 404, headers: cors });
@@ -104,6 +120,7 @@ export class Room {
     if (url.pathname === '/receipt') return this._receipt(req, url);
     if (url.pathname === '/world') return this._world(req, url);
     if (url.pathname === '/account') return this._account(req);
+    if (url.pathname === '/admin-board') return this._adminBoard(req);   // (only reached through the worker's token check)
     const role = url.searchParams.get('role') === 'host' ? 'host' : 'player';
     const all = this._all();
     const host = all.find((x) => x.a.role === 'host');
@@ -246,6 +263,7 @@ export class Room {
       const acct = this._accountsTable(sql) && sql.exec('SELECT name, token FROM accounts WHERE key = ?', key).toArray()[0];
       if (!acct || !acct.token || acct.token !== b.token) return new Response(null, { status: 403 });
       sql.exec('INSERT OR REPLACE INTO board (key, name, rating, kills, skins, points, games, minutes, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', key, acct.name, b.rating, b.kills, b.skins, b.points, b.games, b.minutes, now);
+      this._applyFixes(sql, key);
     }
     sql.exec('DELETE FROM board WHERE key NOT IN (SELECT key FROM accounts)');   // (renamed or gone accounts)
     // (by is one of WORLD_STATS' own names, so it is safe in the query)
@@ -255,6 +273,27 @@ export class Room {
     const row = key && sql.exec('SELECT ' + by + ' AS v, at FROM board WHERE key = ?', key).toArray()[0];
     if (row) me = { value: row.v, pos: sql.exec('SELECT COUNT(*) AS n FROM board WHERE ' + by + ' > ? OR (' + by + ' = ? AND at < ?)', row.v, row.v, row.at).one().n + 1 };
     return Response.json({ by, top, me, total });
+  }
+
+  // Admin edits to the world boards: kept apart, and put back over the player's own numbers each time they sync.
+  _fixTable(sql) { sql.exec('CREATE TABLE IF NOT EXISTS board_fix (key TEXT, stat TEXT, value INTEGER, PRIMARY KEY (key, stat))'); }
+  _applyFixes(sql, key) {
+    this._fixTable(sql);
+    // (stat was checked against WORLD_STATS when the fix was stored, so it is safe in the query)
+    for (const f of sql.exec('SELECT stat, value FROM board_fix WHERE key = ?', key).toArray()) sql.exec('UPDATE board SET ' + f.stat + ' = ? WHERE key = ?', f.value, key);
+  }
+  async _adminBoard(req) {
+    const sql = this.state.storage.sql;
+    let b; try { b = JSON.parse(await req.text()); } catch { return Response.json({ error: 'Bad request.' }, { status: 400 }); }
+    const key = typeof b?.name === 'string' ? b.name.trim().toLowerCase() : '';
+    if (!Object.hasOwn(WORLD_STATS, b?.stat)) return Response.json({ error: 'stat is one of ' + Object.keys(WORLD_STATS).join(', ') + '.' }, { status: 400 });
+    if (b.value !== null && !(Number.isInteger(b.value) && b.value >= 0 && b.value <= WORLD_STATS[b.stat])) return Response.json({ error: b.stat + ' is a whole number from 0 to ' + WORLD_STATS[b.stat] + '.' }, { status: 400 });
+    sql.exec('CREATE TABLE IF NOT EXISTS board (key TEXT PRIMARY KEY, name TEXT, rating INTEGER, kills INTEGER, skins INTEGER, points INTEGER, games INTEGER, minutes INTEGER, at INTEGER)');
+    if (!key || !sql.exec('SELECT 1 FROM board WHERE key = ?', key).toArray().length) return Response.json({ error: 'No player called ' + (b.name || '') + ' on the boards.' }, { status: 404 });
+    this._fixTable(sql);
+    if (b.value === null) sql.exec('DELETE FROM board_fix WHERE key = ? AND stat = ?', key, b.stat);   // (the player's own number comes back at their next sync)
+    else { sql.exec('INSERT OR REPLACE INTO board_fix VALUES (?, ?, ?)', key, b.stat, b.value); this._applyFixes(sql, key); }
+    return Response.json(sql.exec('SELECT name, rating, kills, skins, points, games, minutes FROM board WHERE key = ?', key).one());
   }
 
   _accountsTable(sql) {

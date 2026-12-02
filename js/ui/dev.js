@@ -1,6 +1,7 @@
 // Dev mode: a password-gated console with a recorder. Ctrl+Shift+D or the small "Dev" button opens it.
 // shortcut: the password check runs in the browser, so it keeps curious players out, not attackers; there is nothing server-side to protect.
 import { SKIN_COUNT } from '../core/skins.js?v=73ac01d-mx6rcr59';
+import { adminBoard, relayUrl } from '../net/relay.js?v=73ac01d-mx6rcr59';
 import { ratingOf } from '../core/ranked.js?v=73ac01d-mx6rcr59';
 
 const PASSWORD = '183535';
@@ -193,6 +194,7 @@ export function mountDev(root, api) {
   clearBtn.onclick = () => { log.length = 0; out.textContent = ''; };
 
   /* ---------- commands ---------- */
+  const ADMIN_KEY = 'recoilRange.adminToken';
   const num = (s) => { const n = Math.floor(Number(s)); if (!Number.isFinite(n) || n < 0) throw new Error('need a whole number, 0 or more'); return n; };
   const toggle = (cur, s) => (s === 'on' ? true : s === 'off' ? false : !cur);
   // Called every frame: infinite ammo refills the range gun and your gun in battles and matches. God mode is applied where damage is dealt (see godMode in main.js).
@@ -202,7 +204,17 @@ export function mountDev(root, api) {
   }
   const COMMANDS = {
     help: ['list the commands', () => Object.entries(COMMANDS).map(([k, v]) => k.padEnd(14) + v[0]).join('\n')],
-    coins: ['coins N  add N points', (n) => { api.profile.addPoints(num(n)); return 'points: ' + api.profile.points; }, true],
+    coins: ['coins N  add N points (coins -N takes them off)', (n) => { const d = Math.trunc(Number(n)); if (!Number.isFinite(d)) throw new Error('need a whole number, e.g. coins 100 or coins -50'); api.profile.points = Math.max(0, Math.min(0xffffffff, api.profile.points + d)); api.profile._changed(); return 'points: ' + api.profile.points; }, true],
+    admin: ['admin TOKEN  remember the relay admin token in this browser (admin off forgets it)', (t) => { if (!t) throw new Error('usage: admin TOKEN'); try { if (t === 'off') localStorage.removeItem(ADMIN_KEY); else localStorage.setItem(ADMIN_KEY, t); } catch { throw new Error('storage is blocked'); } return t === 'off' ? 'admin token forgotten' : 'admin token saved'; }],
+    board: ['board NAME STAT VALUE  set a player on the world boards (STAT: rating kills skins points games minutes; VALUE clear: theirs again)', async (name, stat, v) => {
+      if (!name || !stat || v === undefined) throw new Error('usage: board NAME STAT VALUE, e.g. board Sam rating 1500 or board Sam rating clear');
+      let token = null; try { token = localStorage.getItem(ADMIN_KEY); } catch { /* blocked */ }
+      if (!token) throw new Error('no admin token: type admin TOKEN first');
+      const value = v === 'clear' ? null : Math.trunc(Number(v));
+      if (value !== null && !Number.isFinite(value)) throw new Error('VALUE is a whole number or clear');
+      const row = await adminBoard(relayUrl(), { token, name, stat: stat.toLowerCase(), value });
+      return row.name + ': ' + Object.entries(row).filter(([k]) => k !== 'name').map(([k, x]) => k + ' ' + x).join(', ');
+    }],
     rp: ['rp N  add N rank points (rating; rp -N takes them off)', (n) => { const d = Math.trunc(Number(n)); if (!Number.isFinite(d)) throw new Error('need a whole number, e.g. rp 100 or rp -50'); api.profile.rating = ratingOf(api.profile.rating + d); api.profile._changed(); return 'rating: ' + api.profile.rating; }, true],
     charms: ['charms N  add N charm drops', (n) => { api.profile.charms += num(n); api.profile._changed(); return 'charms: ' + api.profile.charms; }, true],
     xp: ['xp N  add N season XP', (n) => { api.giveXp(num(n)); return 'added ' + num(n) + ' XP'; }, true],

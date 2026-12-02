@@ -87,7 +87,7 @@ const env = { ROOMS: { idFromName: name => name, get: name => {
     const db = new DatabaseSync(':memory:');
     const sql = { exec(query, ...args) {
       const statement = db.prepare(query);
-      if (query.startsWith('SELECT')) return { toArray: () => statement.all(...args) };
+      if (query.startsWith('SELECT')) return { toArray: () => statement.all(...args), one: () => statement.get(...args) };
       statement.run(...args);
     }};
     const room = new Room({ storage: {sql} }, env);
@@ -117,4 +117,21 @@ assert.deepEqual(await verifyRankedResult(host.ticket, await (await receipt()).j
 assert.equal((await worker.fetch(new Request(receiptUrl, {method:'PUT'}), env)).status, 404);
 dir.sql.exec('UPDATE ranked_receipts SET expires = 0');
 assert.equal((await receipt()).status, 404);
+// Admin board edits: token-checked in the worker, kept when the player syncs again, cleared with null.
+env.ADMIN_TOKEN = 'test-admin-secret';
+const post = (path, body) => worker.fetch(new Request('https://relay.test' + path, { method: 'POST', body: JSON.stringify(body) }), env);
+const acct = await (await post('/account', { op: 'create', name: 'Sam', pin: '1234', code: profile.saveCode() })).json();
+const stats = { rating: 1100, kills: 5, skins: 3, points: 40, games: 2, minutes: 9 };
+assert.equal((await post('/world?by=rating', { name: 'Sam', token: acct.token, ...stats })).status, 200);
+assert.equal((await post('/admin/board', { token: 'wrong', name: 'Sam', stat: 'rating', value: 1500 })).status, 403);
+assert.equal((await post('/admin/board', { token: env.ADMIN_TOKEN, name: 'Sam', stat: 'nope', value: 1 })).status, 400);
+assert.equal((await post('/admin/board', { token: env.ADMIN_TOKEN, name: 'Sam', stat: 'rating', value: 9999 })).status, 400);
+assert.equal((await post('/admin/board', { token: env.ADMIN_TOKEN, name: 'Nobody', stat: 'rating', value: 1 })).status, 404);
+assert.equal((await (await post('/admin/board', { token: env.ADMIN_TOKEN, name: 'Sam', stat: 'rating', value: 1500 })).json()).rating, 1500);
+const boardTop = async () => (await (await post('/world?by=rating', { name: 'Sam', token: acct.token, ...stats })).json()).top[0];
+assert.equal((await boardTop()).value, 1500);                          // their next sync keeps the edit
+await post('/admin/board', { token: env.ADMIN_TOKEN, name: 'Sam', stat: 'rating', value: null });
+assert.equal((await boardTop()).value, 1100);                          // cleared: their own number again
+delete env.ADMIN_TOKEN;
+assert.equal((await post('/admin/board', { token: '', name: 'Sam', stat: 'rating', value: 1 })).status, 404);   // no secret: no route
 console.log('Ranked Elo, signed results, profile history, spectator visibility, relay directory, and receipt checks passed');
