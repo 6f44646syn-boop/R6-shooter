@@ -95,7 +95,9 @@ export class Match {
         return op;
       };
       const humans = [...(h && team === this.humanTeam() ? [null] : []), ...remotes.filter((r) => r.team === team)];
-      for (let i = 0; i < Math.max(n, humans.length); i++) {
+      const edge = h ? this.o.edge || 0 : 0, mine = team === this.humanTeam();   // (ranked matchmaking: harder = fewer bots on your side, easier = fewer enemies)
+      const size = Math.max(1, n - (mine ? Math.max(0, edge) : Math.max(0, -edge)));
+      for (let i = 0; i < Math.max(size, humans.length); i++) {
         if (i < humans.length) {
           const r = humans[i], want = r ? r.op : h.op;
           const op = pool(team).find((x) => x.id === want && !used.has(x.id)) || pool(team).find((x) => !used.has(x.id)) || pool(team)[0];

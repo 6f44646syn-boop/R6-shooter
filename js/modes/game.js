@@ -3,7 +3,7 @@ import { setWorldView } from '../scene/inspect-effects.js?v=baf45fb-mwym4iwy';
 import { applyPackMaterials, packMats, envMap } from '../render/pack-materials.js?v=baf45fb-mwym4iwy';
 import { applyPackProps } from '../render/pack-props.js?v=baf45fb-mwym4iwy';
 import { sensoryFor } from '../balance/bomb-utility.js?v=baf45fb-mwym4iwy';
-import { createRankedSession, rankedChange, ratingOf, signRankedResult, botRankedChange, kdScore, kdText } from '../core/ranked.js?v=baf45fb-mwym4iwy';
+import { createRankedSession, rankedChange, ratingOf, signRankedResult, botRankedChange, kdScore, kdText, BOT_RATING } from '../core/ranked.js?v=baf45fb-mwym4iwy';
 import { SpectatorTools } from '../replay/spectator.js?v=baf45fb-mwym4iwy';
 import { MatchFinale } from '../replay/finale.js?v=baf45fb-mwym4iwy';
 import { GrenadeReplay } from '../replay/grenade.js?v=baf45fb-mwym4iwy';
@@ -99,7 +99,7 @@ export class ModeGame {
     }
     const remotes = players ? teamsFor(o.mode, o.side, players, ranked) : undefined;
     this.map = new MatchMap(mapData);
-    const mo = { map: this.map, mode: o.mode, guns: d.guns, ops, abilities, teamSize: o.teamSize, difficulty: o.difficulty, abilitiesOn: o.abilities, minutes: o.minutes, prepTime: o.prepTime, headshot: o.headshot, seed, human: { op: o.op, side: o.side }, attach: o.attach || null, remotes };
+    const mo = { map: this.map, mode: o.mode, guns: d.guns, ops, abilities, teamSize: o.teamSize, edge: o.edge || 0, difficulty: o.difficulty, abilitiesOn: o.abilities, minutes: o.minutes, prepTime: o.prepTime, headshot: o.headshot, seed, human: { op: o.op, side: o.side }, attach: o.attach || null, remotes };
     this.m = new Match(mo);
     this.me = this.m.human();
     this.netHost = null; this.netClient = null; this.hostName = '';
@@ -1601,7 +1601,7 @@ export class ModeGame {
   kd() { return this.me ? kdScore(this.me.kills, this.me.deaths) : 0.5; }
   _botRanked(outcome) {
     const me = this.me;
-    let label = this.deps.onRanked?.(botRankedChange(this.opts.botRating, this.opts.difficulty, outcome, this.kd(), this.m ? this.m.actors.filter((a) => a.team !== this.me.team).length : 3)) || '';
+    let label = this.deps.onRanked?.(botRankedChange(this.opts.botRating, this.opts.rankedVs ?? BOT_RATING[this.opts.difficulty] ?? BOT_RATING.normal, outcome, this.kd())) || '';
     if (label && me) label += ' · K/D ' + kdText(me.kills, me.deaths);
     this.opts.botRanked = false;          // once a match
     return label;

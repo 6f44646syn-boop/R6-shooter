@@ -48,17 +48,25 @@ export const kdText = (kills = 0, deaths = 0) => (Math.max(0, kills) / Math.max(
 
 // Ranked against bots: the bots' rating by difficulty; leaving early counts as a loss.
 export const BOT_RATING = { easy: 850, normal: 1050, hard: 1250, terminator: 1500 };
-// Skill-based matchmaking: the bot level nearest your rating, moved by your last 10 ranked games so you win
-// about half: each win over 5 aims 40 higher, each loss under 5 aims 40 lower (10 wins: +200, one level up).
+// Skill-based matchmaking: aim at your rating, moved by your last 10 ranked games so you win about half: each win
+// over 5 aims 40 higher, each loss under 5 aims 40 lower (10 wins: +200). Then the nearest bot level, plus steps of
+// 100 Elo (edge) to land closer: between levels one step either way, past Terminator up to MAX_EDGE harder, under
+// Easy down to MIN_EDGE easier. A harder step: a battle adds an enemy bot, a 5v5 match takes a bot off your team;
+// an easier step: one enemy bot fewer. Returns { difficulty, edge, vs } (vs: the opponents' rating, for Elo).
+export const MAX_EDGE = 3, MIN_EDGE = -2, EDGE_ELO = 100;
 export function matchDifficulty(rating, history = []) {
   const recent = history.slice(0, 10);   // (newest first, as Profile keeps it)
   const wins = recent.reduce((n, e) => n + (e.outcome === 'win' ? 1 : e.outcome === 'draw' ? 0.5 : 0), 0);
   const target = ratingOf(rating) + (wins - recent.length / 2) * 40;
-  return Object.keys(BOT_RATING).reduce((a, b) => (Math.abs(BOT_RATING[b] - target) < Math.abs(BOT_RATING[a] - target) ? b : a));
+  const difficulty = Object.keys(BOT_RATING).reduce((a, b) => (Math.abs(BOT_RATING[b] - target) < Math.abs(BOT_RATING[a] - target) ? b : a));
+  const hi = difficulty === 'terminator' ? MAX_EDGE : 1, lo = difficulty === 'easy' ? MIN_EDGE : -1;
+  const edge = Math.max(lo, Math.min(hi, Math.round((target - BOT_RATING[difficulty]) / EDGE_ELO))) || 0;   // (|| 0: no -0)
+  return { difficulty, edge, vs: BOT_RATING[difficulty] + edge * EDGE_ELO };
 }
-// kd: kdScore(); bots: how many enemy bots you faced.
-export function botRankedChange(rating, difficulty, outcome, kd = 0.5, bots = 3) {
-  const delta = eloDelta(ratingOf(rating), BOT_RATING[difficulty] ?? BOT_RATING.normal, outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0, { kd, bots });
+// vs: the bots' rating (matchDifficulty().vs); kd: kdScore(). Ranked settings are fixed, so the bot count is
+// not a factor here (it would only scale wins up and losses down, and rating would drift up at a 50% win rate).
+export function botRankedChange(rating, vs, outcome, kd = 0.5) {
+  const delta = eloDelta(ratingOf(rating), vs, outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0, { kd });
   return { id: crypto.randomUUID().replaceAll('-', ''), outcome, delta };
 }
 

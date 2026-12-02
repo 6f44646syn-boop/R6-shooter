@@ -1268,8 +1268,8 @@ async function boot(data) {
     const royale = flow.mode === 'royale' || netRoyale, endless = flow.mode === 'endless' || netEndless, gungame = flow.mode === 'gungame';
     let B = (royale && !netRoyale) || (endless && !netEndless) || gungame ? { ...settings.battle, opponent: 'bots' } : settings.battle;
     if (B.ranked && !royale && !endless && !gungame && flow.mode !== 'ffa' && B.opponent === 'bots') {
-      const d = matchDifficulty(profile.rating, profile.rankedHistory);
-      B = { ...B, ...RANKED_BATTLE, level: d === 'normal' ? 'medium' : d };
+      const sb = matchDifficulty(profile.rating, profile.rankedHistory);
+      B = { ...B, ...RANKED_BATTLE, bots: RANKED_BATTLE.bots + sb.edge, level: sb.difficulty === 'normal' ? 'medium' : sb.difficulty, rankedVs: sb.vs };
     }
     if (!royale && !endless && B.opponent === 'bots' && B.bots < 1) { flashNotice('Choose at least one bot.'); return; }
     if (B.opponent === 'net') {
@@ -1294,7 +1294,7 @@ async function boot(data) {
     weapon.releaseTrigger(); setAds(false); player.releaseKeys();
     fairOn = (!!B.ranked && !royale && B.opponent === 'bots' && B.bots > 0 && !(B.mates > 0)) || B.opponent === 'net';
     try {
-      battle.start({ lobby, ffa: !lobby && !royale && (flow.mode === 'ffa' || !!B.ffa), royale, royaleMap: B.royaleMap, royaleTime: B.royaleTime, endless, gungame, ranked: !!B.ranked && !royale && flow.mode !== 'ffa' && B.opponent === 'bots' && B.bots > 0 && !(B.mates > 0), opponent: B.opponent, bots: B.bots, mates: royale || B.opponent !== 'bots' ? 0 : B.mates, level: B.level, killsToWin: B.kills, map: B.map, night: B.night, weather: B.weather, fog: B.fog, noMist: !!B.noMist, p1Gun: state.gun, p2Gun: data.guns[Math.min(B.p2Gun, data.guns.length - 1)],
+      battle.start({ lobby, ffa: !lobby && !royale && (flow.mode === 'ffa' || !!B.ffa), royale, royaleMap: B.royaleMap, royaleTime: B.royaleTime, endless, gungame, ranked: !!B.ranked && !royale && flow.mode !== 'ffa' && B.opponent === 'bots' && B.bots > 0 && !(B.mates > 0), rankedVs: B.rankedVs, opponent: B.opponent, bots: B.bots, mates: royale || B.opponent !== 'bots' ? 0 : B.mates, level: B.level, killsToWin: B.kills, map: B.map, night: B.night, weather: B.weather, fog: B.fog, noMist: !!B.noMist, p1Gun: state.gun, p2Gun: data.guns[Math.min(B.p2Gun, data.guns.length - 1)],
         hostName: cg.username || 'Host', spectators: B.opponent === 'net' ? net.peers.filter(e => e.spectator).map(e => e.link) : [],
         remotes: B.opponent === 'net' ? net.peers.filter(e => !e.spectator).map((e) => ({ link: e.link, name: e.name, gunIndex: e.gunIndex, attach: e.attach, skin: e.skin })) : [] });
     } catch (err) {
@@ -2292,7 +2292,7 @@ async function boot(data) {
         : 'First to 4 rounds; sides swap after round 3. One life a round: ' + (P.prepTime || 30) + ' s to prepare (defenders reinforce walls and barricade with Interact, and lay barbed wire with the grenade action; attackers drone), ' + utilityFor('bomb').actionSeconds + ' s to plant (hold Interact for 5 s on the site). The bomb goes off after 40 s unless defused (hold Interact for 6 s).';
     const ranked = flow.mode === 'net' ? $('net-ranked').checked : !!P.ranked;
     $('md-map').closest('.set-grid').hidden = ranked;   // (ranked settings are fixed)
-    if (ranked) $('md-note').textContent = 'Ranked: fixed settings (5v5, random map, abilities on, lethal headshots). You are ' + rankName() + ' · ' + profile.rating + ' Elo; bots are picked to match your skill and recent wins, and your Elo moves with wins and your K/D. Leaving early is a loss.';
+    if (ranked) $('md-note').textContent = 'Ranked: fixed settings (5v5, random map, abilities on, lethal headshots; bots matched to you: fewer bots on your team when you are strong, fewer enemies when you are struggling). You are ' + rankName() + ' · ' + profile.rating + ' Elo; bots are picked to match your skill and recent wins, and your Elo moves with wins and your K/D. Leaving early is a loss.';
   }
   function readModes() {
     const m = modeOf(), P = modePrefs;
@@ -2373,7 +2373,8 @@ async function boot(data) {
     fairOn = !!(extra.net || extra.ranked || P.ranked);
     try {
       const ranked = extra.net ? !!extra.ranked : !!P.ranked;
-      const fixed = ranked ? { ...RANKED_MODE, map: extra.net ? rankedBombMap : pickOne(mapsFor(m)), difficulty: matchDifficulty(profile.rating, profile.rankedHistory) }
+      const sb = ranked && matchDifficulty(profile.rating, profile.rankedHistory);
+      const fixed = ranked ? { ...RANKED_MODE, map: extra.net ? rankedBombMap : pickOne(mapsFor(m)), difficulty: sb.difficulty, ...(extra.net ? {} : { edge: sb.edge, rankedVs: sb.vs }) }
         : { map: P.map[m], difficulty: P.difficulty, teamSize: P.teamSize, abilities: !!P.abilities[m], minutes: P.minutes, prepTime: P.prepTime, headshot: P.headshot };
       await trackLoad(modeGame.start({ mode: m, ...fixed, op: P.op[m], side: P.side, botRanked: !!P.ranked && !extra.net, botRating: profile.rating, attach: attachMap(), seed: testMode ? P.seed : undefined, noMist: !!settings.battle.noMist, ...extra }), 'Loading the match');
     } catch (err) {

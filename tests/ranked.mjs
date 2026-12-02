@@ -24,12 +24,22 @@ assert.equal(kdScore(4, 0), 0.8);                                       // no de
 assert.equal(kdScore(0, 5), 0);
 // skill-based matchmaking: nearest bot level to your rating, nudged by the last 10 results (newest first)
 const games = (w, l) => [...Array(w).fill({ outcome: 'win' }), ...Array(l).fill({ outcome: 'loss' })];
-assert.equal(matchDifficulty(1000), 'normal');
-assert.equal(matchDifficulty(1000, games(5, 5)), 'normal');
-assert.equal(matchDifficulty(1000, games(10, 0)), 'hard');              // winning too much: harder bots
-assert.equal(matchDifficulty(1000, games(0, 10)), 'easy');              // losing too much: easier bots
-assert.equal(matchDifficulty(1000, [...games(0, 10), ...games(20, 0)]), 'easy');   // only the last 10 count
-assert.equal(matchDifficulty(1700), 'terminator');
+const level = (r, h) => matchDifficulty(r, h).difficulty;
+assert.equal(level(1000), 'normal');
+assert.equal(level(1000, games(5, 5)), 'normal');
+assert.equal(level(1000, games(10, 0)), 'hard');                       // winning too much: harder bots
+assert.equal(level(1000, games(0, 10)), 'easy');                       // losing too much: easier bots
+assert.equal(level(1000, [...games(0, 10), ...games(20, 0)]), 'easy'); // only the last 10 count
+assert.deepEqual(matchDifficulty(1000), { difficulty: 'normal', edge: 0, vs: 1050 });
+assert.deepEqual(matchDifficulty(1150), { difficulty: 'normal', edge: 1, vs: 1150 });      // between levels: a step harder than Normal
+assert.deepEqual(matchDifficulty(1400), { difficulty: 'terminator', edge: -1, vs: 1400 });  // a step easier than Terminator
+assert.deepEqual(matchDifficulty(700), { difficulty: 'easy', edge: -1, vs: 750 });          // under Easy
+assert.deepEqual(matchDifficulty(500), { difficulty: 'easy', edge: -2, vs: 650 });          // capped
+assert.deepEqual(matchDifficulty(800), { difficulty: 'easy', edge: 0, vs: 850 });
+assert.deepEqual(matchDifficulty(1500), { difficulty: 'terminator', edge: 0, vs: 1500 });
+assert.deepEqual(matchDifficulty(1700), { difficulty: 'terminator', edge: 2, vs: 1700 });   // Diamond: past Terminator
+assert.deepEqual(matchDifficulty(1700, games(0, 10)), { difficulty: 'terminator', edge: 0, vs: 1500 });   // a Diamond on a losing run
+assert.deepEqual(matchDifficulty(2500), { difficulty: 'terminator', edge: 3, vs: 1800 });   // capped
 assert.equal(rankOf(1500), 'Emerald');
 assert.equal(rankOf(1650), 'Diamond');
 assert.equal(rankOf(1800), 'Champion');
