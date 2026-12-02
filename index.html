@@ -179,7 +179,7 @@
         <section class="set-group battle-setup" id="battle-setup">
           <p id="gungame-rules" class="small" hidden>Gun Game: everyone starts with the same gun and moves to the next one with each kill. The first to get a kill with the last gun wins. Your loadout is ignored.</p>
           <p id="endless-rules" class="small" hidden>Endless: starts with one Easy bot. Every 4 kills a new wave adds a bot (up to 6) and, every other wave, the bots get tougher, up to Terminator. Three lives; your kills are your score.</p>
-          <p id="b-ranked-note" class="small" hidden>Ranked: fixed settings (3 bots, 1 to 6 as matched to you; 10 kills to win). Bots are picked to match your skill and recent wins, and your Elo moves with wins and your K/D. Leaving early is a loss.</p>
+          <p id="b-ranked-note" class="small" hidden>Ranked: you set the kills to win; the rest is fixed (3 bots, 1 to 6 as matched to you). Bots are picked to match your skill and recent wins, and your Elo moves with wins and your K/D. Leaving early is a loss.</p>
           <p id="royale-rules" class="small" hidden>Blacktide Island or the Ruined City · 20 bots · One life. Start with a pickaxe. Find your guns and grenades in chests. The Pirate Token has a 1 in 1,000 chance to appear each match and unlocks all ten Black Ice skins.</p>
           <div class="set-grid">
             <label id="b-map-field" class="field" for="b-map"><span>Map</span>
@@ -208,7 +208,7 @@
               <select id="b-level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="terminator">Terminator (much harder)</option></select></label>
             <label id="b-rank-field" class="field" for="b-rank"><span>Ranked</span>
               <select id="b-rank"><option value="off">Off (casual)</option><option value="on">On (win or lose Elo against the bots)</option></select></label>
-            <label id="b-kills-field" class="field" for="b-kills"><span>Kills to win</span>
+            <label id="b-kills-field" class="field ranked-open" for="b-kills"><span>Kills to win</span>
               <select id="b-kills"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label>
           </div>
           <div id="net-panel" class="net-box" hidden>
@@ -290,7 +290,7 @@
               <select id="md-ffa"><option value="off">Off (two teams)</option><option value="on">On (no teams: opens Free for all)</option></select></label>
             <label class="field" for="md-ab"><span>Abilities</span>
               <select id="md-ab"><option value="on">On (operator ability)</option><option value="off">Off</option></select></label>
-            <label class="field" for="md-len"><span>Match length</span>
+            <label class="field ranked-open" for="md-len"><span>Match length</span>
               <select id="md-len"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option></select></label>
             <label class="field" for="md-prep"><span>Preparation</span>
               <select id="md-prep"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label>

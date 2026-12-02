@@ -1751,7 +1751,7 @@ async function boot(data) {
       $('b-mates-field').hidden = flow.mode !== 'bots' || !!settings.battle.ranked;   // (ranked is you alone against the bots)
       $('b-rank-field').hidden = true;                   // (Ranked is its own card under Pick game)
       const rankedBattle = flow.mode === 'bots' && !!settings.battle.ranked;
-      bEl('b-level').closest('.set-grid').hidden = rankedBattle; $('b-ranked-note').hidden = !rankedBattle;   // (ranked settings are fixed)
+      bEl('b-level').closest('.set-grid').classList.toggle('ranked-lock', rankedBattle); $('b-ranked-note').hidden = !rankedBattle;   // (ranked settings are fixed)
       $('royale-rules').hidden = flow.mode !== 'royale';
       $('modes-setup').hidden = !MATCH_MODES.includes(modeOf());
       if (MATCH_MODES.includes(modeOf())) modesUi();
@@ -2183,8 +2183,9 @@ async function boot(data) {
   // Ranked: everyone plays the same settings (no choices), against bots matched to their skill (matchDifficulty).
   // var: the listing can read it before this line runs at boot. Online it is one Bomb map a visit, so the listing matches the match.
   var rankedBombMap = rankedBombMap || pickOne(mapsFor('bomb'));
-  const RANKED_MODE = { teamSize: 5, abilities: true, minutes: 10, prepTime: 30, headshot: 'lethal' };
-  const RANKED_BATTLE = { bots: 3, mates: 0, kills: 10, ffa: false, map: DEFAULTS.battle.map, night: false, weather: DEFAULTS.battle.weather, fog: false };
+  const RANKED_MODE = { teamSize: 5, abilities: true, prepTime: 30, headshot: 'lethal' };   // (match length stays yours)
+  const RANKED_BATTLE = { bots: 3, mates: 0, ffa: false,   // (kills to win stays yours)
+    map: DEFAULTS.battle.map, night: false, weather: DEFAULTS.battle.weather, fog: false };
   const MODE_DEFAULTS = { map: { tdm: 'containers', ctf: 'yard', bomb: 'ranch' }, abilities: { tdm: false, ctf: false, bomb: true }, op: { tdm: 'glitch', ctf: 'dash', bomb: 'pace' }, difficulty: 'normal', teamSize: 5, minutes: 10, prepTime: 30, headshot: 'lethal', side: 'attack' };
   let modePrefs;
   try { modePrefs = { ...MODE_DEFAULTS, ...JSON.parse(localStorage.getItem('recoilRange.modes') || '{}') }; } catch (e) { modePrefs = { ...MODE_DEFAULTS }; }
@@ -2291,8 +2292,8 @@ async function boot(data) {
       : m === 'ctf' ? 'Take the enemy flag (walk over it) to your own stand while your flag is home. First to 3 captures; a tie after the time goes to the next capture. Tab: scoreboard.'
         : 'First to 4 rounds; sides swap after round 3. One life a round: ' + (P.prepTime || 30) + ' s to prepare (defenders reinforce walls and barricade with Interact, and lay barbed wire with the grenade action; attackers drone), ' + utilityFor('bomb').actionSeconds + ' s to plant (hold Interact for 5 s on the site). The bomb goes off after 40 s unless defused (hold Interact for 6 s).';
     const ranked = flow.mode === 'net' ? $('net-ranked').checked : !!P.ranked;
-    $('md-map').closest('.set-grid').hidden = ranked;   // (ranked settings are fixed)
-    if (ranked) $('md-note').textContent = 'Ranked: fixed settings (5v5, random map, abilities on, lethal headshots; bots matched to you: fewer bots on your team when you are strong, fewer enemies when you are struggling). You are ' + rankName() + ' · ' + profile.rating + ' Elo; bots are picked to match your skill and recent wins, and your Elo moves with wins and your K/D. Leaving early is a loss.';
+    $('md-map').closest('.set-grid').classList.toggle('ranked-lock', ranked);   // (ranked: only match length and kills to win stay yours)
+    if (ranked) $('md-note').textContent = 'Ranked: you set the match length; the rest is fixed (5v5, random map, abilities on, lethal headshots; bots matched to you: fewer bots on your team when you are strong, fewer enemies when you are struggling). You are ' + rankName() + ' · ' + profile.rating + ' Elo; bots are picked to match your skill and recent wins, and your Elo moves with wins and your K/D. Leaving early is a loss.';
   }
   function readModes() {
     const m = modeOf(), P = modePrefs;
@@ -2374,7 +2375,7 @@ async function boot(data) {
     try {
       const ranked = extra.net ? !!extra.ranked : !!P.ranked;
       const sb = ranked && matchDifficulty(profile.rating, profile.rankedHistory);
-      const fixed = ranked ? { ...RANKED_MODE, map: extra.net ? rankedBombMap : pickOne(mapsFor(m)), difficulty: sb.difficulty, ...(extra.net ? {} : { edge: sb.edge, rankedVs: sb.vs }) }
+      const fixed = ranked ? { ...RANKED_MODE, map: extra.net ? rankedBombMap : pickOne(mapsFor(m)), difficulty: sb.difficulty, minutes: P.minutes, ...(extra.net ? {} : { edge: sb.edge, rankedVs: sb.vs }) }
         : { map: P.map[m], difficulty: P.difficulty, teamSize: P.teamSize, abilities: !!P.abilities[m], minutes: P.minutes, prepTime: P.prepTime, headshot: P.headshot };
       await trackLoad(modeGame.start({ mode: m, ...fixed, op: P.op[m], side: P.side, botRanked: !!P.ranked && !extra.net, botRating: profile.rating, attach: attachMap(), seed: testMode ? P.seed : undefined, noMist: !!settings.battle.noMist, ...extra }), 'Loading the match');
     } catch (err) {

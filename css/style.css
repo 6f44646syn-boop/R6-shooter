@@ -1087,3 +1087,6 @@ details.preset-save .row { gap: 6px; margin-top: 6px; }
 #touch .t-btns button { width: 58px; height: 58px; padding: 0; border-radius: 50%; font-size: 12px; font-weight: 600; background: rgba(8, 10, 12, .45); border: 2px solid rgba(255, 255, 255, .3); color: #fff; direction: ltr; touch-action: none; }
 #touch .t-btns .t-big { grid-row: span 2; grid-column: span 1; width: 58px; height: 124px; border-radius: 29px; background: rgba(242, 179, 61, .35); border-color: var(--accent); }
 #touch .t-btns button.on { background: rgba(242, 179, 61, .55); border-color: var(--accent); }
+
+/* Ranked: settings are fixed except the ones marked ranked-open (match length, kills to win) */
+.ranked-lock > .field:not(.ranked-open) { display: none; }
