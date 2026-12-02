@@ -1,6 +1,6 @@
 // Magazine plot: where each bullet of the last magazine crossed the target plane, relative to
 // the aim point (the dummy's head centre, or the nearest red dot), to scale in centimetres.
-import { drawDummyOutline } from '../scene/dummy.js?v=baf45fb-mwym4iwy';
+import { drawDummyOutline } from '../scene/dummy.js?v=7321c22-mx6rb0kk';
 
 export class MagPlot {
   constructor(canvas) {

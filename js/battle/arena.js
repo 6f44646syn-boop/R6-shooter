@@ -7,19 +7,19 @@
 //
 // Coordinates: metres, x right, y up, z towards the "A" side. Same yaw convention as the
 // range: yaw 0 looks along -z, positive turns right.
-import { applyPackMaterials, revertPackMaterials } from '../render/pack-materials.js?v=baf45fb-mwym4iwy';
-import { maxMode, minimalMode } from '../render/quality.js?v=baf45fb-mwym4iwy';
-import * as THREE from '../../vendor/three/three.module.min.js?v=baf45fb-mwym4iwy';
-import { MAPS, SMALL } from './maps.js?v=baf45fb-mwym4iwy';
-import { mergeStatic, makeEnvMap } from '../scene/sight-model.js?v=baf45fb-mwym4iwy';
-import { flatMaterial } from '../scene/low.js?v=baf45fb-mwym4iwy';
-import { BulletHoles } from '../scene/holes.js?v=baf45fb-mwym4iwy';
-import { smokeColumns, airLife, windU, swayed } from '../scene/smoke.js?v=baf45fb-mwym4iwy';
-import { LightPool } from '../render/light-pool.js?v=baf45fb-mwym4iwy';
-import { mulberry32 } from '../core/prng.js?v=baf45fb-mwym4iwy';
-import { layoutSolids, layoutPieces, edgeSolids, span, piece, stairCount, rampCount } from './solids.js?v=baf45fb-mwym4iwy';
-import { CoreWorld, BODY_R, STEP, BODY_H, VAULT_MAX } from '../wasm/world.js?v=baf45fb-mwym4iwy';
-import { ROYALE_MAPS, isRoyaleMap } from './royale-map.js?v=baf45fb-mwym4iwy';
+import { applyPackMaterials, revertPackMaterials } from '../render/pack-materials.js?v=7321c22-mx6rb0kk';
+import { maxMode, minimalMode } from '../render/quality.js?v=7321c22-mx6rb0kk';
+import * as THREE from '../../vendor/three/three.module.min.js?v=7321c22-mx6rb0kk';
+import { MAPS, SMALL } from './maps.js?v=7321c22-mx6rb0kk';
+import { mergeStatic, makeEnvMap } from '../scene/sight-model.js?v=7321c22-mx6rb0kk';
+import { flatMaterial } from '../scene/low.js?v=7321c22-mx6rb0kk';
+import { BulletHoles } from '../scene/holes.js?v=7321c22-mx6rb0kk';
+import { smokeColumns, airLife, windU, swayed } from '../scene/smoke.js?v=7321c22-mx6rb0kk';
+import { LightPool } from '../render/light-pool.js?v=7321c22-mx6rb0kk';
+import { mulberry32 } from '../core/prng.js?v=7321c22-mx6rb0kk';
+import { layoutSolids, layoutPieces, edgeSolids, span, piece, stairCount, rampCount } from './solids.js?v=7321c22-mx6rb0kk';
+import { CoreWorld, BODY_R, STEP, BODY_H, VAULT_MAX } from '../wasm/world.js?v=7321c22-mx6rb0kk';
+import { ROYALE_MAPS, isRoyaleMap } from './royale-map.js?v=7321c22-mx6rb0kk';
 
 export const HALF_X = 18, HALF_Z = 14, WALL_H = 4.5;
 // Landmark names for callouts, by kind of cover.

@@ -1,46 +1,46 @@
-import { applyMapArt } from '../render/pack-art.js?v=baf45fb-mwym4iwy';
-import { setWorldView } from '../scene/inspect-effects.js?v=baf45fb-mwym4iwy';
-import { applyPackMaterials, packMats, envMap } from '../render/pack-materials.js?v=baf45fb-mwym4iwy';
-import { applyPackProps } from '../render/pack-props.js?v=baf45fb-mwym4iwy';
-import { sensoryFor } from '../balance/bomb-utility.js?v=baf45fb-mwym4iwy';
-import { createRankedSession, rankedChange, ratingOf, signRankedResult, botRankedChange, kdScore, kdText, BOT_RATING } from '../core/ranked.js?v=baf45fb-mwym4iwy';
-import { SpectatorTools } from '../replay/spectator.js?v=baf45fb-mwym4iwy';
-import { MatchFinale } from '../replay/finale.js?v=baf45fb-mwym4iwy';
-import { GrenadeReplay } from '../replay/grenade.js?v=baf45fb-mwym4iwy';
-import { replayCamera } from '../replay/view.js?v=baf45fb-mwym4iwy';
+import { applyMapArt } from '../render/pack-art.js?v=7321c22-mx6rb0kk';
+import { setWorldView } from '../scene/inspect-effects.js?v=7321c22-mx6rb0kk';
+import { applyPackMaterials, packMats, envMap } from '../render/pack-materials.js?v=7321c22-mx6rb0kk';
+import { applyPackProps } from '../render/pack-props.js?v=7321c22-mx6rb0kk';
+import { sensoryFor } from '../balance/bomb-utility.js?v=7321c22-mx6rb0kk';
+import { createRankedSession, rankedChange, ratingOf, signRankedResult, botRankedChange, kdScore, kdText, BOT_RATING } from '../core/ranked.js?v=7321c22-mx6rb0kk';
+import { SpectatorTools } from '../replay/spectator.js?v=7321c22-mx6rb0kk';
+import { MatchFinale } from '../replay/finale.js?v=7321c22-mx6rb0kk';
+import { GrenadeReplay } from '../replay/grenade.js?v=7321c22-mx6rb0kk';
+import { replayCamera } from '../replay/view.js?v=7321c22-mx6rb0kk';
 // Team Deathmatch, Capture the Flag and Bomb in the browser: draws the match simulation
 // (sim.js) and runs your player with the range's own systems (look, sensitivity, recoil,
 // spread, sights, weapon model: battle/human.js), at a fixed 60 Hz simulation.
 //
 // Map: flat-shaded low poly from the map file; static walls merged into one mesh, breakable
 // panels in one instanced mesh, one directional light (a 1024 shadow map in High / Ultra).
-import * as THREE from '../../vendor/three/three.module.min.js?v=baf45fb-mwym4iwy';
-import { BulletHoles, crackTexture } from '../scene/holes.js?v=baf45fb-mwym4iwy';
-import { MatchMap } from './map.js?v=baf45fb-mwym4iwy';
-import { initCore } from '../wasm/core.js?v=baf45fb-mwym4iwy';
-import { Match, TICK } from './sim.js?v=baf45fb-mwym4iwy';
-import { yawTo, wrap180, DEG } from './geom.js?v=baf45fb-mwym4iwy';
-import { Fighter } from '../battle/fighter.js?v=baf45fb-mwym4iwy';
-import { slotIn, effectiveGun } from '../core/loadout.js?v=baf45fb-mwym4iwy';
-import { makeGadget, animateGadget, gasCloud, updateCloud, beam, stunStars, dashTrail } from './gadget-look.js?v=baf45fb-mwym4iwy';
-import { buildMapLook, panelTextures } from './look.js?v=baf45fb-mwym4iwy';
-import { Arena } from '../battle/arena.js?v=baf45fb-mwym4iwy';
-import { Human } from '../battle/human.js?v=baf45fb-mwym4iwy';
-import { drawCrosshair } from '../ui/crosshair.js?v=baf45fb-mwym4iwy';
-import { effectiveGraphics, maxMode } from '../render/quality.js?v=baf45fb-mwym4iwy';
-import { MatchHost, MatchClient } from './net-match.js?v=baf45fb-mwym4iwy';
-import { Brain } from './bots.js?v=baf45fb-mwym4iwy';
-import { skyPalette } from '../render/sky.js?v=baf45fb-mwym4iwy';
-import { dressMap } from './dressing.js?v=baf45fb-mwym4iwy';
-import { LightPool } from '../render/light-pool.js?v=baf45fb-mwym4iwy';
-import { Footprints } from '../scene/footprints.js?v=baf45fb-mwym4iwy';
-import { Minimap } from '../ui/minimap.js?v=baf45fb-mwym4iwy';
-import { warmScene } from '../render/warm.js?v=baf45fb-mwym4iwy';
-import { ShadowGate } from '../render/shadow-gate.js?v=baf45fb-mwym4iwy';
-import { MatchStats, mvpCard } from '../core/mvp.js?v=baf45fb-mwym4iwy';
-import { rainFx, nextWeather } from '../scene/rain.js?v=baf45fb-mwym4iwy';
-import { matchFromBattle } from './from-battle.js?v=baf45fb-mwym4iwy';
-import { freshMist } from '../battle/maps.js?v=baf45fb-mwym4iwy';
+import * as THREE from '../../vendor/three/three.module.min.js?v=7321c22-mx6rb0kk';
+import { BulletHoles, crackTexture } from '../scene/holes.js?v=7321c22-mx6rb0kk';
+import { MatchMap } from './map.js?v=7321c22-mx6rb0kk';
+import { initCore } from '../wasm/core.js?v=7321c22-mx6rb0kk';
+import { Match, TICK } from './sim.js?v=7321c22-mx6rb0kk';
+import { yawTo, wrap180, DEG } from './geom.js?v=7321c22-mx6rb0kk';
+import { Fighter } from '../battle/fighter.js?v=7321c22-mx6rb0kk';
+import { slotIn, effectiveGun } from '../core/loadout.js?v=7321c22-mx6rb0kk';
+import { makeGadget, animateGadget, gasCloud, updateCloud, beam, stunStars, dashTrail } from './gadget-look.js?v=7321c22-mx6rb0kk';
+import { buildMapLook, panelTextures } from './look.js?v=7321c22-mx6rb0kk';
+import { Arena } from '../battle/arena.js?v=7321c22-mx6rb0kk';
+import { Human } from '../battle/human.js?v=7321c22-mx6rb0kk';
+import { drawCrosshair } from '../ui/crosshair.js?v=7321c22-mx6rb0kk';
+import { effectiveGraphics, maxMode } from '../render/quality.js?v=7321c22-mx6rb0kk';
+import { MatchHost, MatchClient } from './net-match.js?v=7321c22-mx6rb0kk';
+import { Brain } from './bots.js?v=7321c22-mx6rb0kk';
+import { skyPalette } from '../render/sky.js?v=7321c22-mx6rb0kk';
+import { dressMap } from './dressing.js?v=7321c22-mx6rb0kk';
+import { LightPool } from '../render/light-pool.js?v=7321c22-mx6rb0kk';
+import { Footprints } from '../scene/footprints.js?v=7321c22-mx6rb0kk';
+import { Minimap } from '../ui/minimap.js?v=7321c22-mx6rb0kk';
+import { warmScene } from '../render/warm.js?v=7321c22-mx6rb0kk';
+import { ShadowGate } from '../render/shadow-gate.js?v=7321c22-mx6rb0kk';
+import { MatchStats, mvpCard } from '../core/mvp.js?v=7321c22-mx6rb0kk';
+import { rainFx, nextWeather } from '../scene/rain.js?v=7321c22-mx6rb0kk';
+import { matchFromBattle } from './from-battle.js?v=7321c22-mx6rb0kk';
+import { freshMist } from '../battle/maps.js?v=7321c22-mx6rb0kk';
 
 const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const TEAM_COLOR = { A: 0x5b8cff, B: 0xff7048 };

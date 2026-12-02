@@ -1,7 +1,7 @@
-import { Hearing } from './hearing.js?v=baf45fb-mwym4iwy';
-import { decodeAudioPack } from './audio-pack.js?v=baf45fb-mwym4iwy';
+import { Hearing } from './hearing.js?v=7321c22-mx6rb0kk';
+import { decodeAudioPack } from './audio-pack.js?v=7321c22-mx6rb0kk';
 // WebAudio output only: sound propagation, surface profiles and step cadence are Rust-owned.
-import { cameraPose } from './acoustics.js?v=baf45fb-mwym4iwy';
+import { cameraPose } from './acoustics.js?v=7321c22-mx6rb0kk';
 const clamp = (v, lo, hi) =>
   Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;
 export const CUE_BELOW = 0.2;   // master volume under this: sounds also show as captions
