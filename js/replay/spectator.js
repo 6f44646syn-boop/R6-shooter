@@ -1,4 +1,4 @@
-import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
+import * as THREE from '../../vendor/three/three.module.min.js?v=13eac51-mx6rw644';
 
 const DEG = Math.PI / 180;
 const movement = { KeyW: 'forward', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'fast', Space: 'up', KeyC: 'down' };

@@ -1,8 +1,8 @@
 // Battle Royale maps: Blacktide Island (royale-island.js) and the Ruined City (royale-city.js).
 // The setting battle.royaleMap picks one ('random': either).
-import { island } from './royale-island.js?v=73ac01d-mx6rcr59';
-import { ruins } from './royale-city.js?v=73ac01d-mx6rcr59';
-import { mistMap } from './mist.js?v=73ac01d-mx6rcr59';
+import { island } from './royale-island.js?v=13eac51-mx6rw644';
+import { ruins } from './royale-city.js?v=13eac51-mx6rw644';
+import { mistMap } from './mist.js?v=13eac51-mx6rw644';
 
 export const ROYALE_BOTS = 20;
 

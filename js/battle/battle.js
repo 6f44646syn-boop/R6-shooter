@@ -1,34 +1,34 @@
-import { SpectatorTools, spectatorVisibility } from '../replay/spectator.js?v=73ac01d-mx6rcr59';
-import { setWorldView } from '../scene/inspect-effects.js?v=73ac01d-mx6rcr59';
-import { MatchFinale } from '../replay/finale.js?v=73ac01d-mx6rcr59';
-import { GrenadeReplay } from '../replay/grenade.js?v=73ac01d-mx6rcr59';
-import { replayCamera } from '../replay/view.js?v=73ac01d-mx6rcr59';
+import { SpectatorTools, spectatorVisibility } from '../replay/spectator.js?v=13eac51-mx6rw644';
+import { setWorldView } from '../scene/inspect-effects.js?v=13eac51-mx6rw644';
+import { MatchFinale } from '../replay/finale.js?v=13eac51-mx6rw644';
+import { GrenadeReplay } from '../replay/grenade.js?v=13eac51-mx6rw644';
+import { replayCamera } from '../replay/view.js?v=13eac51-mx6rw644';
 // Battle mode: you against bots (Easy / Medium / Hard), or two local players in split
 // screen (optionally with bots as a third side). First side to the kill target wins.
 //
 // Uses the same guns, measured sprays, sensitivity and weapon models as the range; adds an
 // arena with cover, fighters with health, bot brains, tracers, hit markers and a kill feed.
-import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
-import { Arena } from './arena.js?v=73ac01d-mx6rcr59';
-import { Fighter, gunDamage, ZONE_DAMAGE, MAX_HEALTH } from './fighter.js?v=73ac01d-mx6rcr59';
-import { Banter } from './banter.js?v=73ac01d-mx6rcr59';
-import { Bot, LEVELS } from './bot.js?v=73ac01d-mx6rcr59';
-import { Human } from './human.js?v=73ac01d-mx6rcr59';
-import { BattleNades } from './nades.js?v=73ac01d-mx6rcr59';
-import { drawCrosshair } from '../ui/crosshair.js?v=73ac01d-mx6rcr59';
-import { CATALOGUE, skinFits, LEGEND_ID, LEGEND_GOLD_ID } from '../core/skins.js?v=73ac01d-mx6rcr59';
-import { effectiveGraphics } from '../render/quality.js?v=73ac01d-mx6rcr59';
-import { effectiveGun, slotIn } from '../core/loadout.js?v=73ac01d-mx6rcr59';
-import { BattleRoyale } from './royale.js?v=73ac01d-mx6rcr59';
-import { ROYALE_BOTS, ROYALE_MAPS, freshMistRoyale } from './royale-map.js?v=73ac01d-mx6rcr59';
-import { freshMist } from './maps.js?v=73ac01d-mx6rcr59';
-import { Footprints } from '../scene/footprints.js?v=73ac01d-mx6rcr59';
-import { nextWeather } from '../scene/rain.js?v=73ac01d-mx6rcr59';
-import { Minimap } from '../ui/minimap.js?v=73ac01d-mx6rcr59';
-import { botRankedChange, kdScore, kdText, BOT_RATING } from '../core/ranked.js?v=73ac01d-mx6rcr59';
-import { warmScene } from '../render/warm.js?v=73ac01d-mx6rcr59';
-import { ShadowGate } from '../render/shadow-gate.js?v=73ac01d-mx6rcr59';
-import { MatchStats, mvpCard } from '../core/mvp.js?v=73ac01d-mx6rcr59';
+import * as THREE from '../../vendor/three/three.module.min.js?v=13eac51-mx6rw644';
+import { Arena } from './arena.js?v=13eac51-mx6rw644';
+import { Fighter, gunDamage, ZONE_DAMAGE, MAX_HEALTH } from './fighter.js?v=13eac51-mx6rw644';
+import { Banter } from './banter.js?v=13eac51-mx6rw644';
+import { Bot, LEVELS } from './bot.js?v=13eac51-mx6rw644';
+import { Human } from './human.js?v=13eac51-mx6rw644';
+import { BattleNades } from './nades.js?v=13eac51-mx6rw644';
+import { drawCrosshair } from '../ui/crosshair.js?v=13eac51-mx6rw644';
+import { CATALOGUE, skinFits, LEGEND_ID, LEGEND_GOLD_ID } from '../core/skins.js?v=13eac51-mx6rw644';
+import { effectiveGraphics } from '../render/quality.js?v=13eac51-mx6rw644';
+import { effectiveGun, slotIn } from '../core/loadout.js?v=13eac51-mx6rw644';
+import { BattleRoyale } from './royale.js?v=13eac51-mx6rw644';
+import { ROYALE_BOTS, ROYALE_MAPS, freshMistRoyale } from './royale-map.js?v=13eac51-mx6rw644';
+import { freshMist } from './maps.js?v=13eac51-mx6rw644';
+import { Footprints } from '../scene/footprints.js?v=13eac51-mx6rw644';
+import { nextWeather } from '../scene/rain.js?v=13eac51-mx6rw644';
+import { Minimap } from '../ui/minimap.js?v=13eac51-mx6rw644';
+import { botRankedChange, kdScore, kdText, BOT_RATING } from '../core/ranked.js?v=13eac51-mx6rw644';
+import { warmScene } from '../render/warm.js?v=13eac51-mx6rw644';
+import { ShadowGate } from '../render/shadow-gate.js?v=13eac51-mx6rw644';
+import { MatchStats, mvpCard } from '../core/mvp.js?v=13eac51-mx6rw644';
 
 const TEAM_COLOR = { p1: 0x5b8cff, p2: 0x3fd07a, p3: 0xc77dff, p4: 0xffd23f, p5: 0x3fd8e0, p6: 0xff6fae, p7: 0xff7048, bots: 0xff7048 };
 const SNAP_HZ = 30;            // network position updates per second

@@ -1,33 +1,33 @@
-import { Charm } from './charm.js?v=73ac01d-mx6rcr59';
-import { minimalMode } from '../render/quality.js?v=73ac01d-mx6rcr59';
-import { charmById } from '../core/charms.js?v=73ac01d-mx6rcr59';
-import { skinSheets } from '../render/skins2.js?v=73ac01d-mx6rcr59';
-import { packArt } from '../render/pack-art.js?v=73ac01d-mx6rcr59';
+import { Charm } from './charm.js?v=13eac51-mx6rw644';
+import { minimalMode } from '../render/quality.js?v=13eac51-mx6rw644';
+import { charmById } from '../core/charms.js?v=13eac51-mx6rw644';
+import { skinSheets } from '../render/skins2.js?v=13eac51-mx6rw644';
+import { packArt } from '../render/pack-art.js?v=13eac51-mx6rw644';
 // First-person weapon: a blocky gun per type plus a procedural 3D sight (sight-model.js),
 // drawn in its own scene with a fixed-FOV camera so it keeps its size while the world camera
 // zooms. Handles the hip <-> aim raise, sway lag and recoil kick. Original low-poly shapes.
-import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
-import { packAnims, styleFor, sampleClip, eventsBetween } from './weapon-anims.js?v=73ac01d-mx6rcr59';
-import { buildSight, makeEnvMap, mergeStatic, setSightShading, sightShading, setHighEnv, highEnv, highMaterial, VM_FOV, EYE_Z, VIEW_H } from './sight-model.js?v=73ac01d-mx6rcr59';
-import { matcap } from './matcap.js?v=73ac01d-mx6rcr59';
-import { mulberry32 } from '../core/prng.js?v=73ac01d-mx6rcr59';
-import { gunMaps } from './range-tex.js?v=73ac01d-mx6rcr59';
-import { skinById, SAKURA_ID, DEFAULT_SKINS, packSkin, slotArtSkin } from '../core/skins.js?v=73ac01d-mx6rcr59';
-import { legendCanvas, onLegendChange } from '../core/legend.js?v=73ac01d-mx6rcr59';
-import { bakeSkin, bakeDetail, disposeBaked, triplanar } from '../render/gpu-tex.js?v=73ac01d-mx6rcr59';
-import { HDPack, SkinPack } from '../render/hd-pack.js?v=73ac01d-mx6rcr59';
-import { epicRelief } from './skin-relief.js?v=73ac01d-mx6rcr59';
-import { prepareFrost, frostInspect, sakuraInspect, kilnInspect, abyssInspect, vesperInspect, forgeInspect, orreryInspect, amberInspect, jadeInspect, velvetInspect, opalInspect, epicInspect, rankInspect, challengeInspect } from './inspect-effects.js?v=73ac01d-mx6rcr59';
-import { F2 } from './f2-model.js?v=73ac01d-mx6rcr59';
-import { G8 } from './g8-model.js?v=73ac01d-mx6rcr59';
-import { C8 } from './c8-model.js?v=73ac01d-mx6rcr59';
-import { R4 } from './r4-model.js?v=73ac01d-mx6rcr59';
-import { AK } from './ak-model.js?v=73ac01d-mx6rcr59';
-import { EVO } from './evo-model.js?v=73ac01d-mx6rcr59';
-import { MP5K } from './compact-model.js?v=73ac01d-mx6rcr59';
-import { T5 } from './smg-model.js?v=73ac01d-mx6rcr59';
-import { SMG11 } from './machinepistol-model.js?v=73ac01d-mx6rcr59';
-import { MP7 } from './pdw-model.js?v=73ac01d-mx6rcr59';
+import * as THREE from '../../vendor/three/three.module.min.js?v=13eac51-mx6rw644';
+import { packAnims, styleFor, sampleClip, eventsBetween } from './weapon-anims.js?v=13eac51-mx6rw644';
+import { buildSight, makeEnvMap, mergeStatic, setSightShading, sightShading, setHighEnv, highEnv, highMaterial, VM_FOV, EYE_Z, VIEW_H } from './sight-model.js?v=13eac51-mx6rw644';
+import { matcap } from './matcap.js?v=13eac51-mx6rw644';
+import { mulberry32 } from '../core/prng.js?v=13eac51-mx6rw644';
+import { gunMaps } from './range-tex.js?v=13eac51-mx6rw644';
+import { skinById, SAKURA_ID, DEFAULT_SKINS, packSkin, slotArtSkin } from '../core/skins.js?v=13eac51-mx6rw644';
+import { legendCanvas, onLegendChange } from '../core/legend.js?v=13eac51-mx6rw644';
+import { bakeSkin, bakeDetail, disposeBaked, triplanar } from '../render/gpu-tex.js?v=13eac51-mx6rw644';
+import { HDPack, SkinPack } from '../render/hd-pack.js?v=13eac51-mx6rw644';
+import { epicRelief } from './skin-relief.js?v=13eac51-mx6rw644';
+import { prepareFrost, frostInspect, sakuraInspect, kilnInspect, abyssInspect, vesperInspect, forgeInspect, orreryInspect, amberInspect, jadeInspect, velvetInspect, opalInspect, epicInspect, rankInspect, challengeInspect } from './inspect-effects.js?v=13eac51-mx6rw644';
+import { F2 } from './f2-model.js?v=13eac51-mx6rw644';
+import { G8 } from './g8-model.js?v=13eac51-mx6rw644';
+import { C8 } from './c8-model.js?v=13eac51-mx6rw644';
+import { R4 } from './r4-model.js?v=13eac51-mx6rw644';
+import { AK } from './ak-model.js?v=13eac51-mx6rw644';
+import { EVO } from './evo-model.js?v=13eac51-mx6rw644';
+import { MP5K } from './compact-model.js?v=13eac51-mx6rw644';
+import { T5 } from './smg-model.js?v=13eac51-mx6rw644';
+import { SMG11 } from './machinepistol-model.js?v=13eac51-mx6rw644';
+import { MP7 } from './pdw-model.js?v=13eac51-mx6rw644';
 
 export const MODEL_TYPES = ['rifle', 'carbine', 'smg', 'lmg', 'marksman'];
 
