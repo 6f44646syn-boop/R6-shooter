@@ -10,10 +10,10 @@
 // Each side is laid out differently.
 //
 // Everything is drawn in code (canvas textures); no image files.
-import * as THREE from '../../vendor/three/three.module.min.js?v=7321c22-mx6rb0kk';
-import { concreteTiles, wallPanels, duskSky, hazardStripes } from '../scene/range-tex.js?v=7321c22-mx6rb0kk';
-import { mistMap } from './mist.js?v=7321c22-mx6rb0kk';
-import { mulberry32 } from '../core/prng.js?v=7321c22-mx6rb0kk';
+import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
+import { concreteTiles, wallPanels, duskSky, hazardStripes } from '../scene/range-tex.js?v=73ac01d-mx6rcr59';
+import { mistMap } from './mist.js?v=73ac01d-mx6rcr59';
+import { mulberry32 } from '../core/prng.js?v=73ac01d-mx6rcr59';
 
 /* ---------- texture helpers ---------- */
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }

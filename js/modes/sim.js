@@ -1,4 +1,4 @@
-import { utilityFor, abilitiesFor } from '../balance/bomb-utility.js?v=7321c22-mx6rb0kk';
+import { utilityFor, abilitiesFor } from '../balance/bomb-utility.js?v=73ac01d-mx6rcr59';
 // Match simulation for Team Deathmatch, Capture the Flag and Bomb (no three.js, no DOM:
 // the same code runs in the browser and in tools/check-modes.mjs).
 //
@@ -8,14 +8,14 @@ import { utilityFor, abilitiesFor } from '../balance/bomb-utility.js?v=7321c22-m
 //
 // Body for hits (actor frame, standing; crouching squashes y to 0.7): head sphere at 1.62 m
 // (r 0.13), torso capsule 0.95-1.34 m (r 0.24), legs capsule 0.1-0.9 m (r 0.19).
-import { mulberry32 } from '../core/prng.js?v=7321c22-mx6rb0kk';
-import { effectiveGun } from '../core/loadout.js?v=7321c22-mx6rb0kk';
-import { rayCapsule, raySphere, dirFrom, yawTo, wrap180, DEG } from './geom.js?v=7321c22-mx6rb0kk';
-import { BODY_R } from './map.js?v=7321c22-mx6rb0kk';
-import { Brain } from './bots.js?v=7321c22-mx6rb0kk';
-import { makeRules } from './rules.js?v=7321c22-mx6rb0kk';
-import { Nades } from './nades.js?v=7321c22-mx6rb0kk';
-import { Abilities } from './abilities.js?v=7321c22-mx6rb0kk';
+import { mulberry32 } from '../core/prng.js?v=73ac01d-mx6rcr59';
+import { effectiveGun } from '../core/loadout.js?v=73ac01d-mx6rcr59';
+import { rayCapsule, raySphere, dirFrom, yawTo, wrap180, DEG } from './geom.js?v=73ac01d-mx6rcr59';
+import { BODY_R } from './map.js?v=73ac01d-mx6rcr59';
+import { Brain } from './bots.js?v=73ac01d-mx6rcr59';
+import { makeRules } from './rules.js?v=73ac01d-mx6rcr59';
+import { Nades } from './nades.js?v=73ac01d-mx6rcr59';
+import { Abilities } from './abilities.js?v=73ac01d-mx6rcr59';
 
 export const TICK = 1 / 60;
 export const EYE = 1.6, CROUCH_EYE = 1.1;

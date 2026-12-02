@@ -2,7 +2,7 @@
 // Storage can be missing or throw (private window, blocked site data), so every access is
 // wrapped and the app always works with the defaults.
 
-import { sensToCm360, cm360ToSens } from './sensitivity.js?v=7321c22-mx6rb0kk';
+import { sensToCm360, cm360ToSens } from './sensitivity.js?v=73ac01d-mx6rcr59';
 
 const KEY = 'recoilRange.settings.v1';
 

@@ -1,4 +1,4 @@
-import * as THREE from '../../vendor/three/three.module.min.js?v=7321c22-mx6rb0kk';
+import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
 
 export class MatchFinale {
   constructor(end, table) {

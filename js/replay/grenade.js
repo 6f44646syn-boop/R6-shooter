@@ -1,5 +1,5 @@
 // Presentation-only history for the grenade camera. The simulation owns the projectile.
-import * as THREE from '../../vendor/three/three.module.min.js?v=7321c22-mx6rb0kk';
+import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
 
 const SAMPLE_INTERVAL = 1 / 30;
 const FLIGHT_LIMIT = 1.6;

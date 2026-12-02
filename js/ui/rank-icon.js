@@ -1,6 +1,6 @@
 // Rank badges: one drawing per rank (Copper a plain medal ... Champion a crown), a laurel from Bronze
 // up, and the division (5 lowest ... 1 highest) on the badge; Champion shows its world number.
-import { rankOf, rankDivision } from '../core/ranked.js?v=7321c22-mx6rb0kk';
+import { rankOf, rankDivision } from '../core/ranked.js?v=73ac01d-mx6rcr59';
 
 const TIER = {   // light, dark, laurel colour
   Copper: ['#e39a6a', '#7a3d1d', null],

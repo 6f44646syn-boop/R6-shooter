@@ -1,4 +1,4 @@
-import { utilityFor } from '../balance/bomb-utility.js?v=7321c22-mx6rb0kk';
+import { utilityFor } from '../balance/bomb-utility.js?v=73ac01d-mx6rcr59';
 // Mode rules: Team Deathmatch, Capture the Flag, Bomb. Each sets up the match, spawns,
 // scores, ends it, and gives bots their objective (botGoal).
 export function makeRules(m) {

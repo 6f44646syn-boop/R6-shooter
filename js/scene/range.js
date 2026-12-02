@@ -6,18 +6,18 @@
 // panels that opens up to a truss roof over the far end, side benches with spent brass, and
 // a control screen beside the lane. Standard graphics uses Lambert materials and no shadows;
 // high graphics (setGraphics) swaps in textured PBR materials, shadows and tone mapping.
-import * as THREE from '../../vendor/three/three.module.min.js?v=7321c22-mx6rb0kk';
-import { BulletHoles } from './holes.js?v=7321c22-mx6rb0kk';
-import { buildDummy, raycastDummy } from './dummy.js?v=7321c22-mx6rb0kk';
-import { DotField } from './dots.js?v=7321c22-mx6rb0kk';
-import { mergeStatic, makeEnvMap } from './sight-model.js?v=7321c22-mx6rb0kk';
-import { bakeDetail, bakeNormal, triplanar } from '../render/gpu-tex.js?v=7321c22-mx6rb0kk';
-import { flatMaterial } from './low.js?v=7321c22-mx6rb0kk';
-import { mulberry32 } from '../core/prng.js?v=7321c22-mx6rb0kk';
+import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
+import { BulletHoles } from './holes.js?v=73ac01d-mx6rcr59';
+import { buildDummy, raycastDummy } from './dummy.js?v=73ac01d-mx6rcr59';
+import { DotField } from './dots.js?v=73ac01d-mx6rcr59';
+import { mergeStatic, makeEnvMap } from './sight-model.js?v=73ac01d-mx6rcr59';
+import { bakeDetail, bakeNormal, triplanar } from '../render/gpu-tex.js?v=73ac01d-mx6rcr59';
+import { flatMaterial } from './low.js?v=73ac01d-mx6rcr59';
+import { mulberry32 } from '../core/prng.js?v=73ac01d-mx6rcr59';
 import {
   backstopPlate, backstopMaps, duskSky, padTexture, concreteTiles, floorGrate, wallPanels, ceilingConcrete,
   hazardStripes, ledgeFace, paperTarget, drawPanel, withRes, setNormalBaker,
-} from './range-tex.js?v=7321c22-mx6rb0kk';
+} from './range-tex.js?v=73ac01d-mx6rcr59';
 
 export const EYE_HEIGHT = 1.6;
 export const ROOM = { halfWidth: 4, height: 3.6, near: 3, far: 24 };

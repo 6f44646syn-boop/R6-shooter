@@ -4,10 +4,10 @@
 // metalness map, keeping each mesh's tiling and vertex colours. Low and Standard are untouched.
 // Only the materials the current map uses are loaded. Texture sizes: Ultra as baked (2048 for the
 // big surfaces), High half that, so integrated graphics keep their memory.
-import * as THREE from '../../vendor/three/three.module.min.js?v=7321c22-mx6rb0kk';
-import { HDPack } from './hd-pack.js?v=7321c22-mx6rb0kk';
-import { maxMode } from './quality.js?v=7321c22-mx6rb0kk';
-import { warmObjects } from './warm.js?v=7321c22-mx6rb0kk';
+import * as THREE from '../../vendor/three/three.module.min.js?v=73ac01d-mx6rcr59';
+import { HDPack } from './hd-pack.js?v=73ac01d-mx6rcr59';
+import { maxMode } from './quality.js?v=73ac01d-mx6rcr59';
+import { warmObjects } from './warm.js?v=73ac01d-mx6rcr59';
 
 export const packMats = { revision: 0, lightActive: false };
 const sets = new Map();          // name|quality -> Promise<{ map, normal, orm }>

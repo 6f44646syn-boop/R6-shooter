@@ -1,4 +1,4 @@
-import { ACTIONS, inputCode, inputLabel } from "./m7-raw-input.js?v=7321c22-mx6rb0kk";
+import { ACTIONS, inputCode, inputLabel } from "./m7-raw-input.js?v=73ac01d-mx6rcr59";
 const node = (tag, text) => {
   const n = document.createElement(tag);
   if (text) n.textContent = text;
