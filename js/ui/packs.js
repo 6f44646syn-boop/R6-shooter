@@ -152,11 +152,12 @@ export class PackUI {
     this.shopPoints = el('b', { text: '0' });
     this.shopBtn = el('button', { type: 'button', class: 'primary pk-shop-open', id: 'shop-open', text: 'Open a pack · ' + PACK_COST + ' points', onclick: () => this.open() });
     this.shopNeed = el('p', { class: 'pk-shop-need' });
+    this.allPacksBtn = el('button', { type: 'button', class: 'pk-shop-open', id: 'shop-open-all', onclick: () => this.openAll() });
     this.legendBtn = el('button', { type: 'button', class: 'pk-shop-open pk-legend-open', id: 'shop-legend', text: 'Legendary pack · ' + LEGEND_PACK_COST + ' points', onclick: () => this.open(Math.random, true) });
     this.legendNote = el('p', { class: 'small' });
     root.append(el('div', { class: 'pk-shop' },
       el('div', { class: 'pk-points pk-shop-points' }, this.shopPoints, el('span', { text: ' points' })),
-      this.shopBtn, this.shopNeed, this.legendBtn, this.legendNote,
+      this.shopBtn, this.allPacksBtn, this.shopNeed, this.legendBtn, this.legendNote,
       el('p', { class: 'small', text: EARN_TEXT() }), el('p', { class: 'small pk-pirate', text: PIRATE_TEXT })));
     this.weekEl = el('div', { class: 'pk-extra' }); this.tradeEl = el('div', { class: 'pk-extra' }); this.charmEl = el('div', { class: 'pk-extra' });
     root.append(this.weekEl, this.tradeEl, this.charmEl);
@@ -171,6 +172,8 @@ export class PackUI {
       this.legendBtn.disabled = !p.canOpenLegend || !this.modal.hidden;
       this.legendNote.textContent = p.legendPack ? 'Legendary pack opened: one per player.' : 'One per player: a Legendary skin guaranteed (one you do not have yet).';
       const packsNow = Math.floor(p.points / PACK_COST);
+      this.allPacksBtn.hidden = packsNow < 2; this.allPacksBtn.disabled = !this.modal.hidden;
+      this.allPacksBtn.textContent = 'Open all ' + packsNow + ' packs · ' + packsNow * PACK_COST + ' points';
       this.shopNeed.textContent = packsNow ? 'You can open ' + packsNow + ' pack' + (packsNow > 1 ? 's' : '') + ' now.' : (PACK_COST - p.points) + ' more points for your next pack.';
     }
     this.openBtn.disabled = !p.canOpen || !this.modal.hidden;
@@ -337,6 +340,29 @@ export class PackUI {
     requestAnimationFrame(tick);
     this._timer = setTimeout(() => this._finish(), SPIN_MS + 100);
     return res;
+  }
+
+  // Open every pack you can afford at once (duplicate refunds can pay for more), no reel: a list of what came out, rarest first.
+  openAll(rng = Math.random) {
+    if (!this.modal.hidden) return null;
+    const got = [];
+    for (let res; (res = this.profile.openPack(rng));) got.push(res);   // (ends: a refund is always less than a pack)
+    if (!got.length) return null;
+    const order = { legendary: 0, ranked: 1, challenge: 2, blackice: 3, epic: 4, rare: 5, common: 6 };
+    got.sort((a, b) => order[a.skin.rarity] - order[b.skin.rarity] || a.duplicate - b.duplicate);
+    const fresh = got.filter((r) => !r.duplicate).length, refund = got.reduce((n, r) => n + (r.refund || 0), 0);
+    this.modalTitle.textContent = 'Opened ' + got.length + ' packs'; this.reel.hidden = true; this.skipBtn.hidden = true;
+    this.reveal.className = 'pk-reveal';
+    this.reveal.replaceChildren(el('div', { class: 'pk-info' },
+      el('div', { class: 'pk-title', text: fresh + ' new skin' + (fresh === 1 ? '' : 's') }),
+      el('p', { class: 'small', text: (got.length - fresh) + ' duplicates: +' + refund + ' points back. ' + this.profile.ownedCount + ' / ' + SKIN_COUNT + ' collected.' }),
+      el('div', { class: 'pk-all' }, ...got.map(({ skin, duplicate }) => el('div', { class: 'pk-card r-' + skin.rarity + (duplicate ? ' pk-dupe' : '') },
+        el('img', { class: 'pk-thumb', src: this.thumb(skin.id), alt: '' }), el('span', { class: 'pk-name', text: skin.name + (duplicate ? ' (dupe)' : '') })))),
+      el('div', { class: 'row' }, el('button', { type: 'button', class: 'primary', text: 'Close', onclick: () => this.close() }))));
+    this.reveal.hidden = false; this.modal.hidden = false; this.openBtn.disabled = true;
+    if (this.sfx) this.sfx.reload();
+    this.refresh();
+    return got;
   }
 
   _finish() {

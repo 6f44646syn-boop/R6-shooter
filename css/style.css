@@ -1090,3 +1090,6 @@ details.preset-save .row { gap: 6px; margin-top: 6px; }
 
 /* Ranked: settings are fixed except the ones marked ranked-open (match length, kills to win) */
 .ranked-lock > .field:not(.ranked-open) { display: none; }
+.pk-all { display: flex; flex-wrap: wrap; gap: 8px; max-height: 50vh; overflow: auto; margin: 8px 0; }
+.pk-all .pk-card { width: 104px; }
+.pk-dupe { opacity: 0.55; }
