@@ -29,31 +29,36 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 export const rankTitle = (rating) => rankOf(rating) + (rankDivision(rating) ? ' ' + ROMAN[rankDivision(rating)] : '');   // "Bronze III"
 
 // Elo with K 32, then two factors (both ways, so rating does not drift up over time):
-// - performance (0 to 1, 0.5 an average game; see performance()): a win x(0.5 + perf), a loss x(1.5 - perf),
-//   so a great game wins up to x1.5 and loses x0.5, a poor one the other way round;
+// - K/D (kdScore(): 0 to 1, 0.5 at K/D 1): a win x(0.5 + kd), a loss x(1.5 - kd),
+//   so a big K/D wins up to x1.5 and loses x0.5, a poor one the other way round;
 // - enemy bots: 0.5 + bots / 6 (1 bot x0.67, 3 x1, 6 x1.5), a win times it, a loss divided by it.
 // Online against players: bots count as 3.
 export const MAX_DELTA = 127;          // (what a save code holds; the most possible is 32 x 1.5 x 1.5 = 72)
-export function eloDelta(rating, opponent, score, { perf = 0.5, bots = 3 } = {}) {
+export function eloDelta(rating, opponent, score, { kd = 0.5, bots = 3 } = {}) {
   const expected = 1 / (1 + 10 ** ((opponent - rating) / 400)), d = 32 * (score - expected);
-  const p = Math.min(1, Math.max(0, Number.isFinite(perf) ? perf : 0.5)), many = 0.5 + Math.min(6, Math.max(1, bots | 0)) / 6;
+  const p = Math.min(1, Math.max(0, Number.isFinite(kd) ? kd : 0.5)), many = 0.5 + Math.min(6, Math.max(1, bots | 0)) / 6;
   return Math.max(-MAX_DELTA, Math.min(MAX_DELTA, Math.round(d > 0 ? d * (0.5 + p) * many : d * (1.5 - p) / many)));
 }
-// How well you played, 0 to 1 (0.5 an average game): the mean of K/D (1 = 0.5, 3 = 0.75), your best
-// kill streak (3 = 0.5), how long you stayed alive before dying on average (60 s = 0.5) and, in round
-// games (Bomb), the share of rounds your team won.
-export function performance({ kills = 0, deaths = 0, streak = 0, alive = 0, roundsWon = 0, rounds = 0 } = {}) {
-  const kd = Math.max(0, kills) / Math.max(1, deaths), s = Math.max(0, streak), a = Math.max(0, alive);
-  const parts = [kd / (kd + 1), s / (s + 3), a / (a + 60)];
-  if (rounds > 0) parts.push(Math.min(1, Math.max(0, roundsWon) / rounds));
-  return parts.reduce((x, y) => x + y, 0) / parts.length;
+// K/D as 0 to 1 for eloDelta: K/D 1 = 0.5, 3 = 0.75, 0 = 0 (no deaths counts as 1 death).
+export function kdScore(kills = 0, deaths = 0) {
+  const kd = Math.max(0, kills) / Math.max(1, deaths);
+  return kd / (kd + 1);
 }
+export const kdText = (kills = 0, deaths = 0) => (Math.max(0, kills) / Math.max(1, deaths)).toFixed(2);
 
 // Ranked against bots: the bots' rating by difficulty; leaving early counts as a loss.
 export const BOT_RATING = { easy: 850, normal: 1050, hard: 1250, terminator: 1500 };
-// perf: how well you played (performance()); bots: how many enemy bots you faced.
-export function botRankedChange(rating, difficulty, outcome, perf = 0.5, bots = 3) {
-  const delta = eloDelta(ratingOf(rating), BOT_RATING[difficulty] ?? BOT_RATING.normal, outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0, { perf, bots });
+// Skill-based matchmaking: the bot level nearest your rating, moved by your last 10 ranked games so you win
+// about half: each win over 5 aims 40 higher, each loss under 5 aims 40 lower (10 wins: +200, one level up).
+export function matchDifficulty(rating, history = []) {
+  const recent = history.slice(0, 10);   // (newest first, as Profile keeps it)
+  const wins = recent.reduce((n, e) => n + (e.outcome === 'win' ? 1 : e.outcome === 'draw' ? 0.5 : 0), 0);
+  const target = ratingOf(rating) + (wins - recent.length / 2) * 40;
+  return Object.keys(BOT_RATING).reduce((a, b) => (Math.abs(BOT_RATING[b] - target) < Math.abs(BOT_RATING[a] - target) ? b : a));
+}
+// kd: kdScore(); bots: how many enemy bots you faced.
+export function botRankedChange(rating, difficulty, outcome, kd = 0.5, bots = 3) {
+  const delta = eloDelta(ratingOf(rating), BOT_RATING[difficulty] ?? BOT_RATING.normal, outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0, { kd, bots });
   return { id: crypto.randomUUID().replaceAll('-', ''), outcome, delta };
 }
 
@@ -66,7 +71,7 @@ export function rankedSummary(ratings) {
   };
 }
 
-export function rankedChange(ticket, result, actorId, perf = 0.5) {   // perf: how well this player played
+export function rankedChange(ticket, result, actorId, kd = 0.5) {   // kd: this player's kdScore()
   if (!result || result.id !== ticket.id || result.rounds < 2 || result.early) return null;
   const seat = ticket.roster.find(([id]) => id === actorId);
   if (!seat) return null;
@@ -76,7 +81,7 @@ export function rankedChange(ticket, result, actorId, perf = 0.5) {   // perf: h
   const outcome = result.left.includes(actorId) ? 'loss'
     : result.winner === 'draw' ? 'draw' : result.winner === team ? 'win' : 'loss';
   const score = outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0;
-  return { id: result.id, outcome, delta: eloDelta(rating, rankedSummary(opposition).average, score, { perf }) };
+  return { id: result.id, outcome, delta: eloDelta(rating, rankedSummary(opposition).average, score, { kd }) };
 }
 
 const keyOptions = { name: 'ECDSA', namedCurve: 'P-256' };

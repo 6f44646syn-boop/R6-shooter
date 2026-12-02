@@ -54,7 +54,7 @@ try {
     const g = __range.modeGame();
     return {prep:g.m.o.prepTime,level:g.m.o.difficulty,abilities:g.m.o.abilitiesOn,humans:g.m.actors.filter(a=>a.human).length};
   });
-  check('ranked Bomb uses the host\'s Bomb settings and the watcher occupies no player slot', settings.prep === 60 && settings.level === 'easy' && !settings.abilities && settings.humans === 2, settings);
+  check('ranked Bomb ignores the host\'s Bomb settings (fixed, bots matched to a 1000 rating) and the watcher occupies no player slot', settings.prep === 30 && settings.level === 'normal' && settings.abilities && settings.humans === 2, settings);
 
   await host.evaluate(() => {
     const g = __range.modeGame();
@@ -94,7 +94,7 @@ try {
     rating:__range.profile().rating, history:__range.profile().rankedHistory, finale:__range.modeGame().over,
   }))));
   check('host and player apply the same signed match once and the watcher stays unrated',
-    ranks[0].rating >= 1008 && ranks[0].rating <= 1024 && ranks[1].rating >= 976 && ranks[1].rating <= 992 && ranks[2].rating === 1000   // (16 x performance: a win +8 to +24, a loss -8 to -24)
+    ranks[0].rating >= 1008 && ranks[0].rating <= 1024 && ranks[1].rating >= 976 && ranks[1].rating <= 992 && ranks[2].rating === 1000   // (16 x K/D: a win +8 to +24, a loss -8 to -24)
       && ranks[0].history[0].id === ranks[1].history[0].id && ranks[2].history.length === 0 && ranks.every(r=>r.finale), ranks);
 
   async function stopMatch() {

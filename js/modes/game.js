@@ -3,7 +3,7 @@ import { setWorldView } from '../scene/inspect-effects.js?v=baf45fb-mwym4iwy';
 import { applyPackMaterials, packMats, envMap } from '../render/pack-materials.js?v=baf45fb-mwym4iwy';
 import { applyPackProps } from '../render/pack-props.js?v=baf45fb-mwym4iwy';
 import { sensoryFor } from '../balance/bomb-utility.js?v=baf45fb-mwym4iwy';
-import { createRankedSession, rankedChange, ratingOf, signRankedResult, botRankedChange, performance } from '../core/ranked.js?v=baf45fb-mwym4iwy';
+import { createRankedSession, rankedChange, ratingOf, signRankedResult, botRankedChange, kdScore, kdText } from '../core/ranked.js?v=baf45fb-mwym4iwy';
 import { SpectatorTools } from '../replay/spectator.js?v=baf45fb-mwym4iwy';
 import { MatchFinale } from '../replay/finale.js?v=baf45fb-mwym4iwy';
 import { GrenadeReplay } from '../replay/grenade.js?v=baf45fb-mwym4iwy';
@@ -197,7 +197,7 @@ export class ModeGame {
       const packet = await signRankedResult(session, winner);
       for (const peer of network.peers) if (!peer.spectator) peer.link.send(packet);
       this.deps.onRankedReceipt?.(packet);
-      this._applyRating(rankedChange(session.ticket, packet.result, local, this.perf()));
+      this._applyRating(rankedChange(session.ticket, packet.result, local, this.kd()));
     } catch (error) { console.warn('Ranked result could not be signed', error); }
   }
   get netRole() { return this.netHost ? 'host' : this.netClient ? 'client' : null; }
@@ -1597,17 +1597,12 @@ export class ModeGame {
     h.rig.sprinting = false; h.rig.update(dt, 0, t);
     this.deps.sfx.listen(h.camera);
   }
-  // How well you played this match (0 to 1): K/D, best kill streak, time alive before dying, rounds won (Bomb).
-  perf() {
-    const me = this.me, m = this.m, R = m?.rules;
-    if (!me || !m) return 0.5;
-    return performance({ kills: me.kills, deaths: me.deaths, streak: me.bestStreak || 0, alive: (m.t || 0) / (me.deaths + 1),
-      roundsWon: R?.rounds ? R.score[me.team] || 0 : 0, rounds: R?.rounds ? R.rounds.length : 0 });
-  }
+  // Your K/D this match as 0 to 1 (kdScore), for ranked Elo.
+  kd() { return this.me ? kdScore(this.me.kills, this.me.deaths) : 0.5; }
   _botRanked(outcome) {
-    const perf = this.perf();
-    let label = this.deps.onRanked?.(botRankedChange(this.opts.botRating, this.opts.difficulty, outcome, perf, this.m ? this.m.actors.filter((a) => a.team !== this.me.team).length : 3)) || '';
-    if (label) label += ' · performance ' + Math.round(perf * 100) + '%';
+    const me = this.me;
+    let label = this.deps.onRanked?.(botRankedChange(this.opts.botRating, this.opts.difficulty, outcome, this.kd(), this.m ? this.m.actors.filter((a) => a.team !== this.me.team).length : 3)) || '';
+    if (label && me) label += ' · K/D ' + kdText(me.kills, me.deaths);
     this.opts.botRanked = false;          // once a match
     return label;
   }

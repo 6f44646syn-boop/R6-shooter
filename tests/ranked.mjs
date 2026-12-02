@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { Profile } from '../js/core/profile.js';
-import { createRankedSession, eloDelta, performance, rankedChange, rankOf, signRankedResult, verifyRankedResult } from '../js/core/ranked.js';
+import { createRankedSession, eloDelta, kdScore, matchDifficulty, rankedChange, rankOf, signRankedResult, verifyRankedResult } from '../js/core/ranked.js';
 import { spectatorVisibility } from '../js/replay/spectator.js';
 import worker, { Room } from '../relay/src/index.js';
 
@@ -9,19 +9,27 @@ assert.equal(eloDelta(1000, 1000, 1), 16);
 assert.equal(eloDelta(1000, 1000, 0), -16);
 assert.equal(eloDelta(1400, 1000, 1), 3);
 assert.equal(eloDelta(1400, 1000, 0), -29);
-assert.equal(eloDelta(1000, 1000, 1, { perf: 1 }), 24);                 // a great game: a win x1.5
-assert.equal(eloDelta(1000, 1000, 0, { perf: 1 }), -8);                 //               a loss x0.5
-assert.equal(eloDelta(1000, 1000, 1, { perf: 0 }), 8);                  // a poor game: a win x0.5
-assert.equal(eloDelta(1000, 1000, 0, { perf: 0 }), -24);                //              a loss x1.5
+assert.equal(eloDelta(1000, 1000, 1, { kd: 1 }), 24);                 // a big K/D: a win x1.5
+assert.equal(eloDelta(1000, 1000, 0, { kd: 1 }), -8);                 //               a loss x0.5
+assert.equal(eloDelta(1000, 1000, 1, { kd: 0 }), 8);                  // a poor K/D: a win x0.5
+assert.equal(eloDelta(1000, 1000, 0, { kd: 0 }), -24);                //              a loss x1.5
 assert.equal(eloDelta(1000, 1000, 1, { bots: 6 }), 24);                 // 6 bots: a win x1.5
 assert.equal(eloDelta(1000, 1000, 0, { bots: 6 }), -11);                //         a loss / 1.5
 assert.equal(eloDelta(1000, 1000, 1, { bots: 1 }), 11);                 // 1 bot: a win x0.67
 assert.equal(eloDelta(1000, 1000, 0, { bots: 1 }), -24);                //        a loss / 0.67
-assert.equal(eloDelta(1000, 3000, 1, { perf: 1, bots: 6 }), 72);        // the most: x1.5 performance, x1.5 bots
-assert.equal(performance({ kills: 2, deaths: 2, streak: 3, alive: 60 }), 0.5);   // an average game
-assert.ok(performance({ kills: 12, deaths: 2, streak: 6, alive: 150 }) > 0.7);
-assert.ok(performance({ kills: 0, deaths: 5, alive: 10 }) < 0.1);
-assert.equal(performance({ kills: 2, deaths: 2, streak: 3, alive: 60, roundsWon: 4, rounds: 4 }), 0.625);   // + rounds won (Bomb)
+assert.equal(eloDelta(1000, 3000, 1, { kd: 1, bots: 6 }), 72);        // the most: x1.5 K/D, x1.5 bots
+assert.equal(kdScore(2, 2), 0.5);                                       // K/D 1
+assert.equal(kdScore(3, 1), 0.75);                                      // K/D 3
+assert.equal(kdScore(4, 0), 0.8);                                       // no deaths counts as 1
+assert.equal(kdScore(0, 5), 0);
+// skill-based matchmaking: nearest bot level to your rating, nudged by the last 10 results (newest first)
+const games = (w, l) => [...Array(w).fill({ outcome: 'win' }), ...Array(l).fill({ outcome: 'loss' })];
+assert.equal(matchDifficulty(1000), 'normal');
+assert.equal(matchDifficulty(1000, games(5, 5)), 'normal');
+assert.equal(matchDifficulty(1000, games(10, 0)), 'hard');              // winning too much: harder bots
+assert.equal(matchDifficulty(1000, games(0, 10)), 'easy');              // losing too much: easier bots
+assert.equal(matchDifficulty(1000, [...games(0, 10), ...games(20, 0)]), 'easy');   // only the last 10 count
+assert.equal(matchDifficulty(1700), 'terminator');
 assert.equal(rankOf(1500), 'Emerald');
 assert.equal(rankOf(1650), 'Diamond');
 assert.equal(rankOf(1800), 'Champion');
