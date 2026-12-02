@@ -197,7 +197,7 @@ export class ModeGame {
       const packet = await signRankedResult(session, winner);
       for (const peer of network.peers) if (!peer.spectator) peer.link.send(packet);
       this.deps.onRankedReceipt?.(packet);
-      this._applyRating(rankedChange(session.ticket, packet.result, local, this.kd()));
+      this._applyRating(rankedChange(session.ticket, packet.result, local, this.kd(), this.solo()));
     } catch (error) { console.warn('Ranked result could not be signed', error); }
   }
   get netRole() { return this.netHost ? 'host' : this.netClient ? 'client' : null; }
@@ -1599,6 +1599,8 @@ export class ModeGame {
   }
   // Your K/D this match as 0 to 1 (kdScore), for ranked Elo.
   kd() { return this.me ? kdScore(this.me.kills, this.me.deaths) : 0.5; }
+  // No other humans on your team (bot teammates do not count: ranked pays a solo bonus only online).
+  solo() { return !!this.me && !!this.netRole && this.m.actors.every((a) => a === this.me || !a.human || a.team !== this.me.team); }
   _botRanked(outcome) {
     const me = this.me;
     let label = this.deps.onRanked?.(botRankedChange(this.opts.botRating, this.opts.rankedVs ?? BOT_RATING[this.opts.difficulty] ?? BOT_RATING.normal, outcome, this.kd())) || '';

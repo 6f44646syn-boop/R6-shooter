@@ -17,7 +17,10 @@ assert.equal(eloDelta(1000, 1000, 1, { bots: 6 }), 24);                 // 6 bot
 assert.equal(eloDelta(1000, 1000, 0, { bots: 6 }), -11);                //         a loss / 1.5
 assert.equal(eloDelta(1000, 1000, 1, { bots: 1 }), 11);                 // 1 bot: a win x0.67
 assert.equal(eloDelta(1000, 1000, 0, { bots: 1 }), -24);                //        a loss / 0.67
-assert.equal(eloDelta(1000, 3000, 1, { kd: 1, bots: 6 }), 72);        // the most: x1.5 K/D, x1.5 bots
+assert.equal(eloDelta(1000, 3000, 1, { kd: 1, bots: 6 }), 72);
+assert.equal(eloDelta(1000, 1000, 1, { solo: true }), 20);              // solo: a win x1.25
+assert.equal(eloDelta(1000, 1000, 0, { solo: true }), -16);             //       a loss unchanged
+assert.equal(eloDelta(1000, 3000, 1, { kd: 1, bots: 6, solo: true }), 90);   // the most possible        // the most: x1.5 K/D, x1.5 bots
 assert.equal(kdScore(2, 2), 0.5);                                       // K/D 1
 assert.equal(kdScore(3, 1), 0.75);                                      // K/D 3
 assert.equal(kdScore(4, 0), 0.8);                                       // no deaths counts as 1

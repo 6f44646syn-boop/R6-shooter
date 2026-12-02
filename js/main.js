@@ -74,7 +74,7 @@ import { rankIconSvg } from './ui/rank-icon.js?v=baf45fb-mwym4iwy';
 import { Touch } from './ui/touch.js?v=baf45fb-mwym4iwy';
 import { onPortal } from './core/portal.js?v=baf45fb-mwym4iwy';
 import { cg, ready as cgReady } from './core/crazygames.js?v=baf45fb-mwym4iwy';
-import { rankOf, rankTitle, rankedSummary, ratingOf, rankedChange, validRankedTicket, verifyRankedResult, matchDifficulty } from './core/ranked.js?v=baf45fb-mwym4iwy';
+import { rankOf, rankTitle, rankedSummary, ratingOf, rankedChange, validRankedTicket, verifyRankedResult, matchDifficulty, botRankedChange } from './core/ranked.js?v=baf45fb-mwym4iwy';
 
 const DEG = Math.PI / 180;
 const $ = (id) => document.getElementById(id);
@@ -205,6 +205,17 @@ async function boot(data) {
     _inGame: false, get inGame() { return this._inGame; },
     set inGame(v) { if (v && !this._inGame) track('game_start', { game_mode: this.mode }); this._inGame = v; } };   // out of a game -> in: a new game started
   const profile = new Profile();
+  // A ranked match against bots is marked while it runs; the result clears it. Still marked at the next load: the tab
+  // was closed or reloaded mid-match, which is a loss (as leaving is), at an average K/D.
+  const RANKED_LIVE = 'recoilRange.rankedLive';
+  const markRankedLive = (vs) => { try { localStorage.setItem(RANKED_LIVE, JSON.stringify({ vs })); } catch { /* storage blocked: no penalty */ } };
+  const clearRankedLive = () => { try { localStorage.removeItem(RANKED_LIVE); } catch { /* storage blocked */ } };
+  try {
+    const live = JSON.parse(localStorage.getItem(RANKED_LIVE) || 'null');
+    clearRankedLive();
+    const entry = live && profile.applyRanked(botRankedChange(profile.rating, Number.isFinite(live.vs) ? live.vs : 1050, 'loss'));
+    if (entry) setTimeout(() => flashNotice('Ranked: you left your last match (tab closed or reloaded), so it counts as a loss (' + entry.delta + ' Elo).', 7000), 1500);
+  } catch { /* storage blocked or bad JSON: nothing to apply */ }
   // a skin challenge finished in this browser whose skin you do not have (an older save code loaded since): yours again
   for (const c of SKIN_CHALLENGES) if (isPaid(c) && !profile.has(c.skin)) profile.grant({ skin: c.skin });
   var packsUi = null;      // the Skins & packs panel (created further down; var: readable before then)
@@ -1304,6 +1315,7 @@ async function boot(data) {
       flashNotice('Could not start the battle (' + (err && err.message || err) + '). Press Ctrl+F5 to load the latest version.', 9000);
       return;
     }
+    if (battle.opts.ranked) markRankedLive(battle.opts.rankedVs);
     $('hud').hidden = true;
     flow.inGame = true;
     $('pause-title').textContent = lobby ? 'Lobby: press Enter in game (or Start the match) when everyone is in' : royale ? 'Battle Royale paused' : 'Battle paused';
@@ -1409,12 +1421,13 @@ async function boot(data) {
     if (!pending) return;
     const result = await verifyRankedResult(pending.ticket, packet);
     if (!result || rankPending.get(id) !== pending) return;
-    const kd = modeGame?.rankedClient?.ticket.id === id ? modeGame.kd() : 0.5;   // (your own K/D in that match, while it is still here)
-    const label = applyRankedChange(rankedChange(pending.ticket, result, pending.id, kd));
+    const here = modeGame?.rankedClient?.ticket.id === id;   // (your own K/D and team in that match, while it is still here)
+    const label = applyRankedChange(rankedChange(pending.ticket, result, pending.id, here ? modeGame.kd() : 0.5, here && modeGame.solo()));
     rankPending.delete(id); saveRankedTickets();
     if (label && modeGame?.over && modeGame.rankedClient?.ticket.id === id) modeGame.hud.endNote.textContent += ' ' + label;
   }
   function applyRankedChange(change) {
+    clearRankedLive();   // (a result came in: the match did not end by closing the tab)
     const entry = profile.applyRanked(change);
     if (!entry) return '';
     netUi();
@@ -2185,7 +2198,7 @@ async function boot(data) {
   var rankedBombMap = rankedBombMap || pickOne(mapsFor('bomb'));
   const RANKED_MODE = { teamSize: 5, abilities: true, prepTime: 30, headshot: 'lethal' };   // (match length stays yours)
   const RANKED_BATTLE = { bots: 3, mates: 0, ffa: false,   // (kills to win stays yours)
-    map: DEFAULTS.battle.map, night: false, weather: DEFAULTS.battle.weather, fog: false };
+    map: DEFAULTS.battle.map, night: false, weather: DEFAULTS.battle.weather, fog: false, noMist: true };   // (no fog or mist in ranked)
   const MODE_DEFAULTS = { map: { tdm: 'containers', ctf: 'yard', bomb: 'ranch' }, abilities: { tdm: false, ctf: false, bomb: true }, op: { tdm: 'glitch', ctf: 'dash', bomb: 'pace' }, difficulty: 'normal', teamSize: 5, minutes: 10, prepTime: 30, headshot: 'lethal', side: 'attack' };
   let modePrefs;
   try { modePrefs = { ...MODE_DEFAULTS, ...JSON.parse(localStorage.getItem('recoilRange.modes') || '{}') }; } catch (e) { modePrefs = { ...MODE_DEFAULTS }; }
@@ -2375,14 +2388,16 @@ async function boot(data) {
     try {
       const ranked = extra.net ? !!extra.ranked : !!P.ranked;
       const sb = ranked && matchDifficulty(profile.rating, profile.rankedHistory);
-      const fixed = ranked ? { ...RANKED_MODE, map: extra.net ? rankedBombMap : pickOne(mapsFor(m)), difficulty: sb.difficulty, minutes: P.minutes, ...(extra.net ? {} : { edge: sb.edge, rankedVs: sb.vs }) }
+      const fixed = ranked ? { ...RANKED_MODE, map: extra.net ? rankedBombMap : pickOne(mapsFor(m).filter((id) => id !== 'mist')), difficulty: sb.difficulty, minutes: P.minutes, noMist: true,   // (no Mist map or mist in ranked)
+        ...(extra.net ? {} : { edge: sb.edge, rankedVs: sb.vs }) }
         : { map: P.map[m], difficulty: P.difficulty, teamSize: P.teamSize, abilities: !!P.abilities[m], minutes: P.minutes, prepTime: P.prepTime, headshot: P.headshot };
-      await trackLoad(modeGame.start({ mode: m, ...fixed, op: P.op[m], side: P.side, botRanked: !!P.ranked && !extra.net, botRating: profile.rating, attach: attachMap(), seed: testMode ? P.seed : undefined, noMist: !!settings.battle.noMist, ...extra }), 'Loading the match');
+      await trackLoad(modeGame.start({ mode: m, ...fixed, op: P.op[m], side: P.side, botRanked: !!P.ranked && !extra.net, botRating: profile.rating, attach: attachMap(), seed: testMode ? P.seed : undefined, noMist: fixed.noMist ?? !!settings.battle.noMist, ...extra }), 'Loading the match');
     } catch (err) {
       console.error(err);
       flashNotice('Could not start the match (' + (err && err.message || err) + '). Press Ctrl+F5 to load the latest version.', 9000);
       return false;
     } finally { modeStarting = false; }
+    if (modeGame.opts.botRanked) markRankedLive(modeGame.opts.rankedVs);
     $('hud').hidden = true;
     flow.inGame = true;
     $('pause-title').textContent = 'Match paused';

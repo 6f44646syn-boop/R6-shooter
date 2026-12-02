@@ -702,7 +702,7 @@ export class Battle {
     if (!this.opts.ranked || this.net) return '';
     this.opts.ranked = false;          // once a battle
     const me = this.humans[0]?.f, kd = me ? kdScore(me.kills, me.deaths) : 0.5;
-    const label = this.deps.onRanked?.(botRankedChange(this.deps.rating(), this.opts.rankedVs ?? BOT_RATING[this.opts.level === 'medium' ? 'normal' : this.opts.level] ?? BOT_RATING.normal, outcome, kd)) || '';
+    const label = this.deps.onRanked?.(botRankedChange(this.deps.rating(), this.opts.rankedVs ?? BOT_RATING[this.opts.level === 'medium' ? 'normal' : this.opts.level] ?? BOT_RATING.normal, outcome, kd, !this.bots.some((b) => b.mate)))   // (no teammates: solo bonus) || '';
     return label && me ? label + ' · K/D ' + kdText(me.kills, me.deaths) : label;
   }
   _showEnd(title, rows, canRestart, team, t, killer) {

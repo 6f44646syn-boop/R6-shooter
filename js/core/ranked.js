@@ -33,11 +33,13 @@ export const rankTitle = (rating) => rankOf(rating) + (rankDivision(rating) ? ' 
 //   so a big K/D wins up to x1.5 and loses x0.5, a poor one the other way round;
 // - enemy bots: 0.5 + bots / 6 (1 bot x0.67, 3 x1, 6 x1.5), a win times it, a loss divided by it.
 // Online against players: bots count as 3.
-export const MAX_DELTA = 127;          // (what a save code holds; the most possible is 32 x 1.5 x 1.5 = 72)
-export function eloDelta(rating, opponent, score, { kd = 0.5, bots = 3 } = {}) {
+// - solo (no teammates, or the only human on your team online): a win x SOLO_BONUS; losses unchanged.
+export const MAX_DELTA = 127;          // (what a save code holds; the most possible is 32 x 1.5 x 1.5 x 1.25 = 90)
+export const SOLO_BONUS = 1.25;
+export function eloDelta(rating, opponent, score, { kd = 0.5, bots = 3, solo = false } = {}) {
   const expected = 1 / (1 + 10 ** ((opponent - rating) / 400)), d = 32 * (score - expected);
   const p = Math.min(1, Math.max(0, Number.isFinite(kd) ? kd : 0.5)), many = 0.5 + Math.min(6, Math.max(1, bots | 0)) / 6;
-  return Math.max(-MAX_DELTA, Math.min(MAX_DELTA, Math.round(d > 0 ? d * (0.5 + p) * many : d * (1.5 - p) / many)));
+  return Math.max(-MAX_DELTA, Math.min(MAX_DELTA, Math.round(d > 0 ? d * (0.5 + p) * many * (solo ? SOLO_BONUS : 1) : d * (1.5 - p) / many)));
 }
 // K/D as 0 to 1 for eloDelta: K/D 1 = 0.5, 3 = 0.75, 0 = 0 (no deaths counts as 1 death).
 export function kdScore(kills = 0, deaths = 0) {
@@ -65,8 +67,8 @@ export function matchDifficulty(rating, history = []) {
 }
 // vs: the bots' rating (matchDifficulty().vs); kd: kdScore(). Ranked settings are fixed, so the bot count is
 // not a factor here (it would only scale wins up and losses down, and rating would drift up at a 50% win rate).
-export function botRankedChange(rating, vs, outcome, kd = 0.5) {
-  const delta = eloDelta(ratingOf(rating), vs, outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0, { kd });
+export function botRankedChange(rating, vs, outcome, kd = 0.5, solo = false) {
+  const delta = eloDelta(ratingOf(rating), vs, outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0, { kd, solo });
   return { id: crypto.randomUUID().replaceAll('-', ''), outcome, delta };
 }
 
@@ -79,7 +81,7 @@ export function rankedSummary(ratings) {
   };
 }
 
-export function rankedChange(ticket, result, actorId, kd = 0.5) {   // kd: this player's kdScore()
+export function rankedChange(ticket, result, actorId, kd = 0.5, solo = false) {   // kd: this player's kdScore(); solo: no human teammates
   if (!result || result.id !== ticket.id || result.rounds < 2 || result.early) return null;
   const seat = ticket.roster.find(([id]) => id === actorId);
   if (!seat) return null;
@@ -89,7 +91,7 @@ export function rankedChange(ticket, result, actorId, kd = 0.5) {   // kd: this 
   const outcome = result.left.includes(actorId) ? 'loss'
     : result.winner === 'draw' ? 'draw' : result.winner === team ? 'win' : 'loss';
   const score = outcome === 'win' ? 1 : outcome === 'draw' ? 0.5 : 0;
-  return { id: result.id, outcome, delta: eloDelta(rating, rankedSummary(opposition).average, score, { kd }) };
+  return { id: result.id, outcome, delta: eloDelta(rating, rankedSummary(opposition).average, score, { kd, solo }) };
 }
 
 const keyOptions = { name: 'ECDSA', namedCurve: 'P-256' };
