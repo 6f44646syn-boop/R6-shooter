@@ -1,5 +1,5 @@
-import * as THREE from '../../vendor/three/three.module.min.js?v=13eac51-mx6rw644';
-import { mulberry32 } from '../core/prng.js?v=13eac51-mx6rw644';
+import * as THREE from '../../vendor/three/three.module.min.js?v=47ffa3f-mx6syg59';
+import { mulberry32 } from '../core/prng.js?v=47ffa3f-mx6syg59';
 
 const AXIS = new THREE.Vector3(0, 0, 1);
 const regular = (n, r, x = 0, y = 0, phase = 0) => Array.from({ length: n }, (_, i) => {

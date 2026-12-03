@@ -2,8 +2,8 @@
 // Ultra (needs the Enhanced Graphics pack), download / update / remove the pack, pick a
 // performance profile, the frame-rate target and the FPS counter; download / remove the Weapon Skins pack.
 // ctx: { settings, commit(key) (sanitise, save, apply), packSize() }
-import { HDPack, SkinPack } from '../render/hd-pack.js?v=13eac51-mx6rw644';
-import { needsPack } from '../render/quality.js?v=13eac51-mx6rw644';
+import { HDPack, SkinPack } from '../render/hd-pack.js?v=47ffa3f-mx6syg59';
+import { needsPack } from '../render/quality.js?v=47ffa3f-mx6syg59';
 
 function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);

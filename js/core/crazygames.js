@@ -1,7 +1,7 @@
 // CrazyGames SDK v3 (https://docs.crazygames.com/sdk/game/), loaded on CrazyGames only (portal.js).
 // Everywhere else, or if the SDK fails or is slow, every call is a no-op: the game never waits on it.
 // Rooms: a relay game code is the room id, and invitees get it back as the 'code' invite param.
-import { onPortal } from './portal.js?v=13eac51-mx6rw644';
+import { onPortal } from './portal.js?v=47ffa3f-mx6syg59';
 
 let game = null;   // SDK.game, once init has finished on a CrazyGames domain
 let username = null;   // the signed-in CrazyGames user's name (null for guests): shown to friends in network games

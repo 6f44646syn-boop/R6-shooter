@@ -3,13 +3,13 @@
 // houses, walls and market stalls (plenty of cover), and high ground in the east: two terraces with
 // cliffs, open and exposed, a lighthouse on top. A jetty runs out from the town.
 // Everything structural sits on the 3.2 m build grid.
-import { BoxGeometry, BufferGeometry, ConeGeometry, PlaneGeometry, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, CanvasTexture, RepeatWrapping, SRGBColorSpace, ShaderMaterial, Mesh, Color } from '../../vendor/three/three.module.min.js?v=13eac51-mx6rw644';
-import { wallPanels, duskSky } from '../scene/range-tex.js?v=13eac51-mx6rw644';
-import { mulberry32 } from '../core/prng.js?v=13eac51-mx6rw644';
-import { gfxLevel } from '../render/quality.js?v=13eac51-mx6rw644';
-import { windU } from '../scene/smoke.js?v=13eac51-mx6rw644';
-import { surface } from '../render/surfaces.js?v=13eac51-mx6rw644';
-import { MAPS } from './maps.js?v=13eac51-mx6rw644';
+import { BoxGeometry, BufferGeometry, ConeGeometry, PlaneGeometry, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, CanvasTexture, RepeatWrapping, SRGBColorSpace, ShaderMaterial, Mesh, Color } from '../../vendor/three/three.module.min.js?v=47ffa3f-mx6syg59';
+import { wallPanels, duskSky } from '../scene/range-tex.js?v=47ffa3f-mx6syg59';
+import { mulberry32 } from '../core/prng.js?v=47ffa3f-mx6syg59';
+import { gfxLevel } from '../render/quality.js?v=47ffa3f-mx6syg59';
+import { windU } from '../scene/smoke.js?v=47ffa3f-mx6syg59';
+import { surface } from '../render/surfaces.js?v=47ffa3f-mx6syg59';
+import { MAPS } from './maps.js?v=47ffa3f-mx6syg59';
 
 const G = 3.2, T = 0.4;
 const cellC = (k) => (k + 0.5) * G;                       // the centre of grid cell k

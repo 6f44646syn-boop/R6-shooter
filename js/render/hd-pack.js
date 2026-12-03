@@ -8,8 +8,8 @@
 //
 // state: 'none' (not installed), 'downloading', 'installed', 'update' (installed, newer one
 // on the site), 'unsupported' (this browser cannot store or unpack it), 'error'.
-import { parseRRM } from './hd-mesh.js?v=13eac51-mx6rw644';
-import { onPortal, PACK_HOME } from '../core/portal.js?v=13eac51-mx6rw644';
+import { parseRRM } from './hd-mesh.js?v=47ffa3f-mx6syg59';
+import { onPortal, PACK_HOME } from '../core/portal.js?v=47ffa3f-mx6syg59';
 
 const hasCaches = () => typeof caches !== 'undefined' && typeof caches.open === 'function';
 const canUnpack = () => typeof DecompressionStream === 'function' && typeof crypto !== 'undefined' && !!crypto.subtle;

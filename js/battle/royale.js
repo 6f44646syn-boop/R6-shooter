@@ -1,6 +1,6 @@
-import * as THREE from '../../vendor/three/three.module.min.js?v=13eac51-mx6rw644';
-import { ROYALE_BOTS } from './royale-map.js?v=13eac51-mx6rw644';
-import { PLATFORM_HALF, PLATFORM_MASK, RAMP_RISE, platformHeight, platformMeshes, platformSolids, rampSurface } from './royale-platform.js?v=13eac51-mx6rw644';
+import * as THREE from '../../vendor/three/three.module.min.js?v=47ffa3f-mx6syg59';
+import { ROYALE_BOTS } from './royale-map.js?v=47ffa3f-mx6syg59';
+import { PLATFORM_HALF, PLATFORM_MASK, RAMP_RISE, platformHeight, platformMeshes, platformSolids, rampSurface } from './royale-platform.js?v=47ffa3f-mx6syg59';
 
 const TOKEN_CHANCE = 0.001;
 const CHEST_MATERIALS = 18;

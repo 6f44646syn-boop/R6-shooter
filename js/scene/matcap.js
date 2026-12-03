@@ -2,7 +2,7 @@
 // shading up by surface direction (one texture read per pixel, no lighting maths), so the gun
 // and sight still read as dark anodised metal with lit edges at a fraction of the cost of
 // MeshStandardMaterial. Neutral greys; the material colour tints them.
-import * as THREE from '../../vendor/three/three.module.min.js?v=13eac51-mx6rw644';
+import * as THREE from '../../vendor/three/three.module.min.js?v=47ffa3f-mx6syg59';
 
 const cache = new Map();
 
